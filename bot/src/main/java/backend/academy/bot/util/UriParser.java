@@ -1,11 +1,8 @@
 package backend.academy.bot.util;
 
 import backend.academy.bot.component.SupportedResource;
-import lombok.extern.slf4j.Slf4j;
-import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class UriParser {

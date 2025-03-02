@@ -2,11 +2,9 @@ package backend.academy.bot.service;
 
 import backend.academy.bot.client.ScrapperApiClient;
 import backend.academy.common.model.AddLinkRequest;
-import backend.academy.common.model.ApiErrorResponse;
 import backend.academy.common.model.LinkResponse;
 import backend.academy.common.model.ListLinksResponse;
 import backend.academy.common.model.RemoveLinkRequest;
-import backend.academy.common.model.Response;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;

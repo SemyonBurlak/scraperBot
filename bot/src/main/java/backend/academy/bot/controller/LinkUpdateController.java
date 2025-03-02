@@ -1,9 +1,8 @@
 package backend.academy.bot.controller;
 
 
-import backend.academy.common.model.LinkUpdate;
-import java.util.Collections;
 import backend.academy.common.model.ApiErrorResponse;
+import backend.academy.common.model.LinkUpdate;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.request.SendMessage;
 import lombok.RequiredArgsConstructor;
