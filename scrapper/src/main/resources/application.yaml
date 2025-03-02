@@ -1,8 +1,12 @@
 app:
-  github-token: ${GITHUB_TOKEN} # env variable
+  github-token: ${GITHUB_TOKEN} # переменная окружения
+  github-url: ${GITHUB_URL:https://api.github.com}  # URL GitHub API, можно задать дефолтное значение
   stackoverflow:
     key: ${SO_TOKEN_KEY}
     access-token: ${SO_ACCESS_TOKEN}
+    url: ${STACKOVERFLOW_URL:https://api.stackexchange.com}  # URL StackExchange API
+  bot:
+    url: ${BOT_URL:http://localhost:8080}  # URL Bot API
 
 spring:
   application:

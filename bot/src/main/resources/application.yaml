@@ -1,5 +1,6 @@
 app:
-  telegram-token: ${TELEGRAM_TOKEN} # env variable
+  telegram-token: ${TELEGRAM_TOKEN}  # переменная окружения
+  scrapper-url: ${SCRAPPER_URL:http://localhost:8081}  # URL для Scrapper API, можно задать значение по умолчанию
 
 spring:
   application:
