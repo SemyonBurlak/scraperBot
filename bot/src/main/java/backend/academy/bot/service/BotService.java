@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 
@@ -22,10 +24,10 @@ public class BotService {
     public void registerChat(Long chatId) {
         ResponseEntity<Void> response = scrapperApiClient.registerChat(chatId);
         if (response.getStatusCode().is2xxSuccessful()) {
-            log.info("Chat (id: {}) successfully registered", chatId);
+            log.info("Чат с if: {} успешно зарестрирован", chatId);
         } else {
             String errorMessage = String.format(
-                "Error registering chat (id " + chatId + "). HTTP status: " + response.getStatusCode()
+                "Ошибка регистриции чата (id " + chatId + "). HTTP status: " + response.getStatusCode()
             );
 
             log.error(errorMessage);
@@ -44,7 +46,7 @@ public class BotService {
             return response.getBody();
         } else {
             String errorMessage =
-                "Error getting links (chat id:  " + chatId + "). HTTP status: " + response.getStatusCode();
+                "Ошибка получения ссылок (chat id:  " + chatId + "). HTTP status: " + response.getStatusCode();
             log.error(errorMessage);
             throw new RuntimeException(errorMessage);
         }

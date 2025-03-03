@@ -38,7 +38,7 @@ public class Bot implements UpdatesListener, ExceptionHandler {
             commands.add(new BotCommand(command.commandName(), command.description()));
         }
 
-        BaseResponse response = bot.execute(new SetMyCommands(new BotCommand("/hello", "test")));
+        BaseResponse response = bot.execute(new SetMyCommands(commands.toArray(new BotCommand[0])));
         if (response.isOk()) {
             log.info("Commands successfully set");
         } else {

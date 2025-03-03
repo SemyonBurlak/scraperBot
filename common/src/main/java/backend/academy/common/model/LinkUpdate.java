@@ -22,7 +22,7 @@ public class LinkUpdate {
     private String url;
     @JsonProperty("description")
     private String description;
-    @JsonProperty("thChatIds")
+    @JsonProperty("tgChatIds")
     private List<Long> tgChatIds;
 }
 

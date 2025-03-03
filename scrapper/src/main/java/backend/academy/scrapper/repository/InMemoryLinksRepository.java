@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Repository;
 public class InMemoryLinksRepository implements LinksRepository {
 
     private final Map<Long, List<Link>> chatIdToLinksMap = new HashMap<>();
+
 
     @Override
     public long registerChat(long chatId) {
@@ -41,4 +43,9 @@ public class InMemoryLinksRepository implements LinksRepository {
         return chatIdToLinksMap.getOrDefault(chatId, List.of());
     }
 
+
+    @Override
+    public Set<Long> getChatIds() {
+        return chatIdToLinksMap.keySet();
+    }
 }

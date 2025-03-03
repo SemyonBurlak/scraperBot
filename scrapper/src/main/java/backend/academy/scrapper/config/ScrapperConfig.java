@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotEmpty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.support.RestClientAdapter;
@@ -15,6 +16,7 @@ import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 
 @Validated
 @ConfigurationProperties(prefix = "app", ignoreUnknownFields = false)
+@EnableScheduling
 public record ScrapperConfig(
     @NotEmpty String githubToken,
     @NotEmpty String githubUrl,

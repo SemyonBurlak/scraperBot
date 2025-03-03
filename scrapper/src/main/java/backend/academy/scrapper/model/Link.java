@@ -13,5 +13,4 @@ public final class Link {
     private List<String> tags;
     private List<String> filters;
     private long lastUpdateTimestamp;
-
 }

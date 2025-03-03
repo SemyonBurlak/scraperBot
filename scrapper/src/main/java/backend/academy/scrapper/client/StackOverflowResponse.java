@@ -16,11 +16,3 @@ public class StackOverflowResponse {
     private List<StackOverflowQuestion> items;
 }
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-class StackOverflowQuestion {
-    @JsonProperty("last_activity_date")
-    private Long lastActivityDate;
-}

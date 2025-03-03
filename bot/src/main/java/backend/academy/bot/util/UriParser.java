@@ -1,6 +1,6 @@
 package backend.academy.bot.util;
 
-import backend.academy.bot.component.SupportedResource;
+import backend.academy.common.model.SupportedResource;
 import java.net.URISyntaxException;
 import lombok.extern.slf4j.Slf4j;
 
