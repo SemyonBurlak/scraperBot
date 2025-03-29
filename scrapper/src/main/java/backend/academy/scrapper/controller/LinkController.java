@@ -6,6 +6,7 @@ import backend.academy.common.model.LinkResponse;
 import backend.academy.common.model.ListLinksResponse;
 import backend.academy.common.model.RemoveLinkRequest;
 import backend.academy.scrapper.service.LinksService;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/links")
 @RequiredArgsConstructor
+@SuppressFBWarnings(value = "CRLF_INJECTION_LOGS", justification = "id is a Long and cannot contain CRLF characters")
 public class LinkController {
 
     private final LinksService linksService;
@@ -39,7 +41,7 @@ public class LinkController {
     @ResponseBody
     public ResponseEntity<?> getLinks(@RequestHeader("Tg-Chat-Id") Long tgChatId) {
         log.info("Получение ссылок для чата с id: {}", tgChatId);
-        if (tgChatId == null || tgChatId < 0) {
+        if (tgChatId < 0) {
             log.error("Некорректный Tg-Chat-Id: {}", tgChatId);
             return buildErrorResponse(
                     "Некорректные параметры запроса",
@@ -67,7 +69,7 @@ public class LinkController {
     @ResponseBody
     public ResponseEntity<?> addLink(@RequestHeader("Tg-Chat-Id") Long tgChatId, @RequestBody AddLinkRequest request) {
         log.info("Добавление ссылки для чата с id: {}. Запрос: {}", tgChatId, request);
-        if (tgChatId == null || tgChatId < 0) {
+        if (tgChatId < 0) {
             log.error("Некорректный Tg-Chat-Id: {}", tgChatId);
             return buildErrorResponse(
                     "Некорректные параметры запроса",

@@ -18,14 +18,12 @@ public class InMemoryLinksRepository implements LinksRepository {
     @Override
     public long registerChat(long chatId) {
         chatIdToLinksMap.put(chatId, new ArrayList<>());
-        log.info(chatIdToLinksMap.toString());
         return chatId;
     }
 
     @Override
     public long removeChat(long chatId) {
         chatIdToLinksMap.remove(chatId);
-        log.info(chatIdToLinksMap.toString());
         return chatId;
     }
 

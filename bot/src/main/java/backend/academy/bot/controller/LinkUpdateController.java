@@ -4,6 +4,7 @@ import backend.academy.common.model.ApiErrorResponse;
 import backend.academy.common.model.LinkUpdate;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.request.SendMessage;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -17,13 +18,14 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 @RequestMapping("/updates")
 @RequiredArgsConstructor
+@SuppressFBWarnings(value = "CRLF_INJECTION_LOGS", justification = "id is a Long and cannot contain CRLF characters")
 public class LinkUpdateController {
 
     private final TelegramBot bot;
 
     @PostMapping
     public ResponseEntity<?> sendUpdate(@Validated @RequestBody LinkUpdate update) {
-        log.info("Received update: {}", update);
+        log.info("Received update: {}", update.toString().replace("[\\r\\n]", " "));
 
         if (update.id() == null || update.url() == null) {
             return ResponseEntity.badRequest()

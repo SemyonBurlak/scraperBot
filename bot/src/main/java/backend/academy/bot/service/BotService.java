@@ -5,6 +5,7 @@ import backend.academy.common.model.AddLinkRequest;
 import backend.academy.common.model.LinkResponse;
 import backend.academy.common.model.ListLinksResponse;
 import backend.academy.common.model.RemoveLinkRequest;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -15,19 +16,18 @@ import org.springframework.web.client.HttpClientErrorException;
 @Service
 @Slf4j
 @RequiredArgsConstructor
+@SuppressFBWarnings(value = "CRLF_INJECTION_LOGS", justification = "id is a Long and cannot contain CRLF characters")
 public class BotService {
     private final ScrapperApiClient scrapperApiClient;
 
     public void registerChat(Long chatId) {
         ResponseEntity<Void> response = scrapperApiClient.registerChat(chatId);
         if (response.getStatusCode().is2xxSuccessful()) {
-            log.info("Чат с if: {} успешно зарестрирован", chatId);
+            log.info("Чат с id: {} успешно зарестрирован", chatId);
         } else {
-            String errorMessage = String.format(
+            log.error("Ошибка регистриции чата (id {}). HTTP status: {}", chatId, response.getStatusCode());
+            throw new RuntimeException(
                     "Ошибка регистриции чата (id " + chatId + "). HTTP status: " + response.getStatusCode());
-
-            log.error("Ошибка регистриции чата (id " + chatId + "). HTTP status: " + response.getStatusCode());
-            throw new RuntimeException(errorMessage);
         }
     }
 
@@ -41,10 +41,9 @@ public class BotService {
         if (response.getStatusCode().is2xxSuccessful() && response.hasBody()) {
             return response.getBody();
         } else {
-            String errorMessage =
-                    "Ошибка получения ссылок (chat id:  " + chatId + "). HTTP status: " + response.getStatusCode();
-            log.error(errorMessage);
-            throw new RuntimeException(errorMessage);
+            log.error("Ошибка регистриции чата (id {}). HTTP status: {}", chatId, response.getStatusCode());
+            throw new RuntimeException(
+                    "Ошибка получения ссылок (chat id:  " + chatId + "). HTTP status: " + response.getStatusCode());
         }
     }
 

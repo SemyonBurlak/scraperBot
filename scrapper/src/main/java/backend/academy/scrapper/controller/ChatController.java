@@ -2,6 +2,7 @@ package backend.academy.scrapper.controller;
 
 import backend.academy.common.model.ApiErrorResponse;
 import backend.academy.scrapper.service.LinksService;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/tg-chat")
 @RequiredArgsConstructor
+@SuppressFBWarnings(value = "CRLF_INJECTION_LOGS", justification = "id is a Long and cannot contain CRLF characters")
 public class ChatController {
 
     private final LinksService linksService;
@@ -53,7 +55,7 @@ public class ChatController {
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteChat(@PathVariable("id") Long id) {
         log.info("Попытка удаления чата с id: {}", id);
-        if (id == null || id < 0) {
+        if (id < 0) {
             log.error("Некорректный id чата: {}", id);
             return buildErrorResponse(
                     "Некорректные параметры запроса",

@@ -65,7 +65,7 @@ public class Bot implements UpdatesListener, ExceptionHandler {
                 log.warn("Update received without a valid message for chat id: {}", chatId);
             }
         }
-        return UpdatesListener.CONFIRMED_UPDATES_ALL;
+        return CONFIRMED_UPDATES_ALL;
     }
 
     @Override

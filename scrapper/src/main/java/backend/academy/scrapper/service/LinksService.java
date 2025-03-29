@@ -42,6 +42,11 @@ public class LinksService {
 
     public ListLinksResponse getLinks(long chatId) {
         Iterable<Link> links = linksRepository.getLinks(chatId);
+
+        if (links == null) {
+            return null;
+        }
+
         Iterator<Link> iterator = links.iterator();
 
         List<LinkResponse> result = new ArrayList<>();
@@ -55,17 +60,13 @@ public class LinksService {
     // TODO: добавить проверку существования ресурса
     public LinkResponse addLink(long chatId, AddLinkRequest addLinkRequest) {
         // Instant.now() - заглушка
-        if (linksRepository.addLink(
+        linksRepository.addLink(
                 chatId,
                 new Link(
                         addLinkRequest.link(),
                         addLinkRequest.tags(),
                         addLinkRequest.filters(),
-                        Instant.now().getEpochSecond()))) {
-            log.info("Добавлена ссылка для chat id {}: {}", chatId, addLinkRequest);
-        } else {
-            log.warn("Не удалось добавить ссылку chat id {}: {}", chatId, addLinkRequest);
-        }
+                        Instant.now().getEpochSecond()));
         return new LinkResponse(chatId, addLinkRequest.link(), addLinkRequest.tags(), addLinkRequest.filters());
     }
 
