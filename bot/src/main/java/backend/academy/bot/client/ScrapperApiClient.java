@@ -1,6 +1,5 @@
 package backend.academy.bot.client;
 
-
 import backend.academy.common.model.AddLinkRequest;
 import backend.academy.common.model.LinkResponse;
 import backend.academy.common.model.ListLinksResponse;
@@ -27,10 +26,10 @@ public interface ScrapperApiClient {
     ResponseEntity<ListLinksResponse> getLinks(@RequestHeader("Tg-Chat-Id") Long tgChatId);
 
     @PostExchange(url = "/links")
-    ResponseEntity<LinkResponse> addLink(@RequestHeader("Tg-Chat-Id") Long tgChatId,
-                                         @RequestBody AddLinkRequest request);
+    ResponseEntity<LinkResponse> addLink(
+            @RequestHeader("Tg-Chat-Id") Long tgChatId, @RequestBody AddLinkRequest request);
 
     @DeleteExchange(url = "/links")
-    ResponseEntity<LinkResponse> removeLink(@RequestHeader("Tg-Chat-Id") Long tgChatId,
-                                                  @RequestBody RemoveLinkRequest request);
+    ResponseEntity<LinkResponse> removeLink(
+            @RequestHeader("Tg-Chat-Id") Long tgChatId, @RequestBody RemoveLinkRequest request);
 }

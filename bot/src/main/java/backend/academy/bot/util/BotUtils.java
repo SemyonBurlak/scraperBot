@@ -7,6 +7,7 @@ public class BotUtils {
     public static long getChatId(Update update) {
         return update.message().chat().id();
     }
+
     public static String getMessage(Update update) {
         return update.message().text();
     }

@@ -15,7 +15,6 @@ public class InMemoryLinksRepository implements LinksRepository {
 
     private final Map<Long, List<Link>> chatIdToLinksMap = new HashMap<>();
 
-
     @Override
     public long registerChat(long chatId) {
         chatIdToLinksMap.put(chatId, new ArrayList<>());
@@ -42,7 +41,6 @@ public class InMemoryLinksRepository implements LinksRepository {
     public Iterable<Link> getLinks(long chatId) {
         return chatIdToLinksMap.getOrDefault(chatId, List.of());
     }
-
 
     @Override
     public Set<Long> getChatIds() {

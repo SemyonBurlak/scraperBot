@@ -47,12 +47,10 @@ public class UntrackCommand implements Command {
         try {
             botService.removeLink(chatId, new RemoveLinkRequest(url));
         } catch (HttpClientErrorException e) {
-            log.warn("HTTP 4xx ошибка {}: status={}, body={}",
-                chatId, e.getStatusCode(), e.getResponseBodyAsString());
+            log.warn("HTTP 4xx ошибка {}: status={}, body={}", chatId, e.getStatusCode(), e.getResponseBodyAsString());
             return new SendMessage(chatId, "Link " + url + " not found");
         }
 
         return new SendMessage(chatId, "Удалена ссылка: " + url);
     }
-
 }

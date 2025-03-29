@@ -1,9 +1,9 @@
 package backend.academy.bot.component.command;
 
+import backend.academy.bot.component.StateEnum;
+import backend.academy.bot.model.State;
 import backend.academy.bot.service.StatesService;
 import backend.academy.bot.util.BotUtils;
-import backend.academy.bot.model.State;
-import backend.academy.bot.component.StateEnum;
 import backend.academy.bot.util.UriParser;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
@@ -34,7 +34,8 @@ public class TrackCommand implements Command {
         long chatId = BotUtils.getChatId(update);
         log.info("Processing /track command for chat: {}", chatId);
 
-        if (BotUtils.getArguments(update).isEmpty() || BotUtils.getArguments(update).size() != 1) {
+        if (BotUtils.getArguments(update).isEmpty()
+                || BotUtils.getArguments(update).size() != 1) {
             log.warn("No valid URL argument provided in /track command for chat: {}", chatId);
             statesService.setState(chatId, new State(StateEnum.WAITING_FOR_URL));
             return new SendMessage(chatId, "Enter URL");
@@ -55,5 +56,4 @@ public class TrackCommand implements Command {
             return new SendMessage(chatId, "Invalid URL format");
         }
     }
-
 }

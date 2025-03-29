@@ -13,6 +13,7 @@ import lombok.Setter;
 public class ListLinksResponse implements Response {
     @JsonProperty("links")
     private List<LinkResponse> links;
+
     @JsonProperty("size")
     private Integer size;
 

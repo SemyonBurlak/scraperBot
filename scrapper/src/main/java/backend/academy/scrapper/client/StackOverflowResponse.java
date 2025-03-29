@@ -15,4 +15,3 @@ public class StackOverflowResponse {
     @JsonProperty("items")
     private List<StackOverflowQuestion> items;
 }
-

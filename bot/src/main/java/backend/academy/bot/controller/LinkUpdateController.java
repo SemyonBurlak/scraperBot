@@ -1,6 +1,5 @@
 package backend.academy.bot.controller;
 
-
 import backend.academy.common.model.ApiErrorResponse;
 import backend.academy.common.model.LinkUpdate;
 import com.pengrad.telegrambot.TelegramBot;
@@ -27,15 +26,13 @@ public class LinkUpdateController {
         log.info("Received update: {}", update);
 
         if (update.id() == null || update.url() == null) {
-            return ResponseEntity.badRequest().body(
-                new ApiErrorResponse(
-                    "Incorrect request",
-                    "400",
-                    "InvalidDataException",
-                    "ID and URL are mandatory",
-                    new String[]{}
-                )
-            );
+            return ResponseEntity.badRequest()
+                    .body(new ApiErrorResponse(
+                            "Incorrect request",
+                            "400",
+                            "InvalidDataException",
+                            "ID and URL are mandatory",
+                            new String[] {}));
         }
 
         for (long chatId : update.tgChatIds()) {

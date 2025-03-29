@@ -23,7 +23,8 @@ public class HelpCommand implements Command {
     public SendMessage handle(Update update) {
         long chatId = BotUtils.getChatId(update);
         log.info("Handling /help command for chat: {}", chatId);
-        String helpText = """
+        String helpText =
+                """
             Available commands:
             /start (register new user)
             /help (list of available commands)

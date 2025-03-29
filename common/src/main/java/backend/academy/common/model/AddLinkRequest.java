@@ -15,13 +15,13 @@ import lombok.ToString;
 public class AddLinkRequest {
     @JsonProperty("link")
     private String link;
+
     @JsonProperty("tags")
     private List<String> tags;
+
     @JsonProperty("filters")
     private List<String> filters;
 
     @JsonCreator
-    public AddLinkRequest() {
-    }
+    public AddLinkRequest() {}
 }
-

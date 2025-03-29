@@ -13,12 +13,16 @@ import lombok.Setter;
 public class ApiErrorResponse implements Response {
     @JsonProperty("description")
     private String description;
+
     @JsonProperty("code")
     private String code;
+
     @JsonProperty("exceptionName")
     private String exceptionName;
+
     @JsonProperty("exceptionMessage")
     private String exceptionMessage;
+
     @JsonProperty("stackTrace")
     private String[] stackTrace;
 }

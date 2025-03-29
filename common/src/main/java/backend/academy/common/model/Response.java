@@ -1,4 +1,3 @@
 package backend.academy.common.model;
 
-public interface Response {
-}
+public interface Response {}

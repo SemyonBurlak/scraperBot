@@ -3,15 +3,15 @@ package backend.academy.bot;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import backend.academy.bot.component.UpdatesHandler;
 import backend.academy.bot.component.StateEnum;
+import backend.academy.bot.component.UpdatesHandler;
 import backend.academy.bot.component.command.Command;
 import backend.academy.bot.component.command.ListCommand;
 import backend.academy.bot.repository.InMemoryStateRepository;
 import backend.academy.bot.service.BotService;
 import backend.academy.bot.service.StatesService;
-import backend.academy.common.model.ListLinksResponse;
 import backend.academy.common.model.LinkResponse;
+import backend.academy.common.model.ListLinksResponse;
 import com.pengrad.telegrambot.model.Chat;
 import com.pengrad.telegrambot.model.Message;
 import com.pengrad.telegrambot.model.Update;
@@ -27,8 +27,7 @@ public class BotApplicationTests {
     public void testStateRepository() {
         InMemoryStateRepository stateRepo = new InMemoryStateRepository();
         long chatId = 100L;
-        backend.academy.bot.model.State state =
-            new backend.academy.bot.model.State(StateEnum.WAITING_FOR_URL);
+        backend.academy.bot.model.State state = new backend.academy.bot.model.State(StateEnum.WAITING_FOR_URL);
         stateRepo.setState(chatId, state);
         assertEquals(state, stateRepo.getState(chatId));
         stateRepo.removeState(chatId);
@@ -56,12 +55,14 @@ public class BotApplicationTests {
         BotService botService = mock(BotService.class);
         long chatId = 300L;
         ListLinksResponse listLinksResponse = new ListLinksResponse(
-            List.of(
-                new LinkResponse(chatId, "https://github.com/user/repo1", List.of("java"), List.of("filter1")),
-                new LinkResponse(chatId, "https://stackoverflow.com/questions/1234567/question", List.of("so"), List.of("filter2"))
-            ),
-            2
-        );
+                List.of(
+                        new LinkResponse(chatId, "https://github.com/user/repo1", List.of("java"), List.of("filter1")),
+                        new LinkResponse(
+                                chatId,
+                                "https://stackoverflow.com/questions/1234567/question",
+                                List.of("so"),
+                                List.of("filter2"))),
+                2);
         when(botService.getLinks(chatId)).thenReturn(listLinksResponse);
         ListCommand listCommand = new ListCommand(botService);
         Update update = createFakeUpdate(chatId, "/list");

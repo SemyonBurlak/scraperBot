@@ -1,10 +1,10 @@
 package backend.academy.bot.repository;
 
 import backend.academy.bot.model.State;
-import lombok.Getter;
-import org.springframework.stereotype.Repository;
 import java.util.HashMap;
 import java.util.Map;
+import lombok.Getter;
+import org.springframework.stereotype.Repository;
 
 @Repository
 @Getter

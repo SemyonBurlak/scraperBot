@@ -1,11 +1,9 @@
 package backend.academy.bot.model;
 
-import java.util.List;
-
 import backend.academy.bot.component.StateEnum;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
-
 
 @Setter
 @Getter

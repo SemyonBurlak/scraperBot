@@ -41,7 +41,11 @@ public class ListCommand implements Command {
         stringBuilder.append("Your tracked links:\n");
 
         for (int i = 0; i < links.size(); i++) {
-            stringBuilder.append(i + 1).append(". ").append(links.links().get(i).url()).append("\n");
+            stringBuilder
+                    .append(i + 1)
+                    .append(". ")
+                    .append(links.links().get(i).url())
+                    .append("\n");
         }
 
         log.info("Completed processing /list command for chat: {}. Total links: {}", chatId, links.size());

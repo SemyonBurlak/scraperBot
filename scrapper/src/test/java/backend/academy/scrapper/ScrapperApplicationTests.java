@@ -1,5 +1,13 @@
 package backend.academy.scrapper;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import backend.academy.common.model.AddLinkRequest;
 import backend.academy.common.model.LinkResponse;
 import backend.academy.common.model.LinkUpdate;
@@ -16,13 +24,6 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 public class ScrapperApplicationTests {
 
@@ -32,7 +33,11 @@ public class ScrapperApplicationTests {
         LinksRepository linksRepo = new InMemoryLinksRepository();
         long chatId = 400L;
         linksRepo.registerChat(chatId);
-        Link link = new Link("https://github.com/user/repo", List.of("java"), List.of("filter"), Instant.now().getEpochSecond());
+        Link link = new Link(
+                "https://github.com/user/repo",
+                List.of("java"),
+                List.of("filter"),
+                Instant.now().getEpochSecond());
         assertTrue(linksRepo.addLink(chatId, link));
         Iterable<Link> links = linksRepo.getLinks(chatId);
         List<Link> linkList = new ArrayList<>();
@@ -47,7 +52,11 @@ public class ScrapperApplicationTests {
         LinksRepository linksRepo = new InMemoryLinksRepository();
         long chatId = 500L;
         linksRepo.registerChat(chatId);
-        Link link = new Link("https://github.com/user/repo", List.of("java"), List.of("filter"), Instant.now().getEpochSecond());
+        Link link = new Link(
+                "https://github.com/user/repo",
+                List.of("java"),
+                List.of("filter"),
+                Instant.now().getEpochSecond());
         boolean firstAdd = linksRepo.addLink(chatId, link);
         boolean secondAdd = linksRepo.addLink(chatId, link);
         assertTrue(firstAdd);
@@ -70,7 +79,8 @@ public class ScrapperApplicationTests {
 
         long chatId = 600L;
         linksRepo.registerChat(chatId);
-        AddLinkRequest addRequest = new AddLinkRequest("https://github.com/user/repo", List.of("java"), List.of("filter"));
+        AddLinkRequest addRequest =
+                new AddLinkRequest("https://github.com/user/repo", List.of("java"), List.of("filter"));
         LinkResponse addedResponse = linksService.addLink(chatId, addRequest);
         assertNotNull(addedResponse);
         Iterable<Link> links = linksRepo.getLinks(chatId);
@@ -113,6 +123,5 @@ public class ScrapperApplicationTests {
         LinkUpdate update = captor.getValue();
         assertEquals(githubLink.link(), update.url());
         assertTrue(update.tgChatIds().contains(chatId));
-
     }
 }

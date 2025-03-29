@@ -5,7 +5,8 @@ import com.pengrad.telegrambot.request.SendMessage;
 
 public interface Command {
     String commandName();
-    String description();
-    SendMessage handle(Update update);
 
+    String description();
+
+    SendMessage handle(Update update);
 }

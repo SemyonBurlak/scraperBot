@@ -89,9 +89,8 @@ public class UpdatesHandler {
         } catch (URISyntaxException e) {
             log.warn("URISyntaxException для чата {}: {}", chatId, uri, e);
             return new SendMessage(
-                chatId,
-                "Неверный формат ссылки. Убедитесь, что ссылка ведет на обсуждение StacOverflow или репозиторий GitHub"
-            );
+                    chatId,
+                    "Неверный формат ссылки. Убедитесь, что ссылка ведет на обсуждение StacOverflow или репозиторий GitHub");
         }
 
         state.uri(uri);
@@ -128,16 +127,15 @@ public class UpdatesHandler {
         try {
             botService.addLink(chatId, addLinkRequest);
         } catch (HttpClientErrorException e) {
-            log.warn("HTTP 4xx ошибка {}: status={}, body={}",
-                chatId, e.getStatusCode(), e.getResponseBodyAsString());
+            log.warn("HTTP 4xx ошибка {}: status={}, body={}", chatId, e.getStatusCode(), e.getResponseBodyAsString());
             return new SendMessage(chatId, "Ошибка при добавлении ссылки " + addLinkRequest.link() + ".");
         }
         log.info("Добавлена ссылка для чата {}: {}", chatId, addLinkRequest.link());
 
-        String stringBuilder = "Добавлена ссылка: \n" +
-            "URL: " + addLinkRequest.link() + "\n" +
-            "Теги: " + addLinkRequest.tags() + "\n" +
-            "Фильтры: " + addLinkRequest.filters() + "\n";
+        String stringBuilder = "Добавлена ссылка: \n" + "URL: "
+                + addLinkRequest.link() + "\n" + "Теги: "
+                + addLinkRequest.tags() + "\n" + "Фильтры: "
+                + addLinkRequest.filters() + "\n";
 
         statesService.removeState(chatId);
         log.debug("Удалено состояние для чата {}", chatId);

@@ -12,9 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Контроллер для работы с чатами.
- */
+/** Контроллер для работы с чатами. */
 @Slf4j
 @RestController
 @RequestMapping("/tg-chat")
@@ -34,7 +32,12 @@ public class ChatController {
         log.info("Попытка регистрации чата с id: {}", id);
         if (id == null || id < 0) {
             log.error("Некорректный id чата: {}", id);
-            return buildErrorResponse("Некорректные параметры запроса", "400", "Bad request", "ID null or lower than 0", HttpStatus.BAD_REQUEST);
+            return buildErrorResponse(
+                    "Некорректные параметры запроса",
+                    "400",
+                    "Bad request",
+                    "ID null or lower than 0",
+                    HttpStatus.BAD_REQUEST);
         }
         linksService.registerChat(id);
         log.info("Чат с id {} успешно зарегистрирован", id);
@@ -52,12 +55,22 @@ public class ChatController {
         log.info("Попытка удаления чата с id: {}", id);
         if (id == null || id < 0) {
             log.error("Некорректный id чата: {}", id);
-            return buildErrorResponse("Некорректные параметры запроса", "400", "Bad request", "ID null or lower than 0", HttpStatus.BAD_REQUEST);
+            return buildErrorResponse(
+                    "Некорректные параметры запроса",
+                    "400",
+                    "Bad request",
+                    "ID null or lower than 0",
+                    HttpStatus.BAD_REQUEST);
         }
 
         if (linksService.getLinks(id) == null) {
             log.warn("Чат с id {} не найден", id);
-            return buildErrorResponse("Ссылка не найдена", "404", "Not found", "Chat with that id " + id + " not found", HttpStatus.NOT_FOUND);
+            return buildErrorResponse(
+                    "Ссылка не найдена",
+                    "404",
+                    "Not found",
+                    "Chat with that id " + id + " not found",
+                    HttpStatus.NOT_FOUND);
         }
         linksService.deleteChat(id);
         log.info("Чат с id {} успешно удалён", id);
@@ -74,8 +87,9 @@ public class ChatController {
      * @param status HTTP-статус
      * @return ResponseEntity с объектом ApiErrorResponse
      */
-    private ResponseEntity<ApiErrorResponse> buildErrorResponse(String message, String code, String title, String detail, HttpStatus status) {
-        ApiErrorResponse response = new ApiErrorResponse(message, code, title, detail, new String[]{});
+    private ResponseEntity<ApiErrorResponse> buildErrorResponse(
+            String message, String code, String title, String detail, HttpStatus status) {
+        ApiErrorResponse response = new ApiErrorResponse(message, code, title, detail, new String[] {});
         return new ResponseEntity<>(response, status);
     }
 }

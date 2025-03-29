@@ -12,7 +12,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 
-
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -25,10 +24,9 @@ public class BotService {
             log.info("Чат с if: {} успешно зарестрирован", chatId);
         } else {
             String errorMessage = String.format(
-                "Ошибка регистриции чата (id " + chatId + "). HTTP status: " + response.getStatusCode()
-            );
+                    "Ошибка регистриции чата (id " + chatId + "). HTTP status: " + response.getStatusCode());
 
-            log.error(errorMessage);
+            log.error("Ошибка регистриции чата (id " + chatId + "). HTTP status: " + response.getStatusCode());
             throw new RuntimeException(errorMessage);
         }
     }
@@ -44,19 +42,20 @@ public class BotService {
             return response.getBody();
         } else {
             String errorMessage =
-                "Ошибка получения ссылок (chat id:  " + chatId + "). HTTP status: " + response.getStatusCode();
+                    "Ошибка получения ссылок (chat id:  " + chatId + "). HTTP status: " + response.getStatusCode();
             log.error(errorMessage);
             throw new RuntimeException(errorMessage);
         }
     }
 
-
-    public ResponseEntity<LinkResponse> addLink(long chatId, AddLinkRequest linkRequest) throws HttpClientErrorException {
+    public ResponseEntity<LinkResponse> addLink(long chatId, AddLinkRequest linkRequest)
+            throws HttpClientErrorException {
         log.info("Добавление ссылки {} для чата {}", chatId, linkRequest.toString());
         return scrapperApiClient.addLink(chatId, linkRequest);
     }
 
-    public ResponseEntity<LinkResponse> removeLink(long chatId, RemoveLinkRequest request) throws HttpClientErrorException {
+    public ResponseEntity<LinkResponse> removeLink(long chatId, RemoveLinkRequest request)
+            throws HttpClientErrorException {
         log.info("Удаление ссылки {} для чата {}", request.link(), chatId);
         return scrapperApiClient.removeLink(chatId, request);
     }

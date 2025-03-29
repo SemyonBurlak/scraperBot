@@ -13,10 +13,13 @@ import lombok.Setter;
 public class LinkResponse implements Response {
     @JsonProperty("id")
     private Long id;
+
     @JsonProperty("url")
     private String url;
+
     @JsonProperty("tags")
     private List<String> tags;
+
     @JsonProperty("filters")
     private List<String> filters;
 

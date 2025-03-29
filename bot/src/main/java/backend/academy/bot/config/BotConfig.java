@@ -14,10 +14,7 @@ import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 
 @Validated
 @ConfigurationProperties(prefix = "app", ignoreUnknownFields = false)
-public record BotConfig(
-    @NotEmpty String telegramToken,
-    @NotEmpty String scrapperUrl
-) {
+public record BotConfig(@NotEmpty String telegramToken, @NotEmpty String scrapperUrl) {
 
     @Bean
     public TelegramBot telegramBot() {
@@ -27,12 +24,13 @@ public record BotConfig(
     @Bean
     public ScrapperApiClient scrapperApiClient(RestClient.Builder restClientBuilder, ObjectMapper objectMapper) {
         RestClient restClient = restClientBuilder
-            .baseUrl(scrapperUrl)  // Используем URL из переменной конфигурации
-            .messageConverters(converters -> {
-                converters.add(new MappingJackson2HttpMessageConverter(objectMapper));
-            })
-            .build();
-        HttpServiceProxyFactory factory = HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient)).build();
+                .baseUrl(scrapperUrl) // Используем URL из переменной конфигурации
+                .messageConverters(converters -> {
+                    converters.add(new MappingJackson2HttpMessageConverter(objectMapper));
+                })
+                .build();
+        HttpServiceProxyFactory factory = HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient))
+                .build();
         return factory.createClient(ScrapperApiClient.class);
     }
 }

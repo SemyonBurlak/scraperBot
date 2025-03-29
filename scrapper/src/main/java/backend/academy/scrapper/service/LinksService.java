@@ -52,18 +52,22 @@ public class LinksService {
         return new ListLinksResponse(result, result.size());
     }
 
-
     // TODO: добавить проверку существования ресурса
     public LinkResponse addLink(long chatId, AddLinkRequest addLinkRequest) {
         // Instant.now() - заглушка
-        if (linksRepository.addLink(chatId, new Link(addLinkRequest.link(), addLinkRequest.tags(), addLinkRequest.filters(), Instant.now().getEpochSecond()))) {
+        if (linksRepository.addLink(
+                chatId,
+                new Link(
+                        addLinkRequest.link(),
+                        addLinkRequest.tags(),
+                        addLinkRequest.filters(),
+                        Instant.now().getEpochSecond()))) {
             log.info("Добавлена ссылка для chat id {}: {}", chatId, addLinkRequest);
         } else {
             log.warn("Не удалось добавить ссылку chat id {}: {}", chatId, addLinkRequest);
         }
         return new LinkResponse(chatId, addLinkRequest.link(), addLinkRequest.tags(), addLinkRequest.filters());
     }
-
 
     public LinkResponse removeLink(long chatId, String link) {
         Iterator<Link> iterator = linksRepository.getLinks(chatId).iterator();
@@ -76,7 +80,6 @@ public class LinksService {
         }
         return null;
     }
-
 
     // Простейший планировщик. Запуск задачи каждые 5 минут (300000 мс)
     @Scheduled(fixedRate = 300000)
@@ -91,8 +94,11 @@ public class LinksService {
                     Matcher matcher = SupportedResource.GITHUB.pattern().matcher(link.link());
                     matcher.find();
                     GitHubRepo gitHubRepo = gitHubClient.getRepository(matcher.group("owner"), matcher.group("repo"));
-                    log.info("Последнее обновление {}", Instant.parse(gitHubRepo.updatedAt()).getEpochSecond());
-                    if (link.lastUpdateTimestamp() < Instant.parse(gitHubRepo.updatedAt()).getEpochSecond()) {
+                    log.info(
+                            "Последнее обновление {}",
+                            Instant.parse(gitHubRepo.updatedAt()).getEpochSecond());
+                    if (link.lastUpdateTimestamp()
+                            < Instant.parse(gitHubRepo.updatedAt()).getEpochSecond()) {
                         log.info("Найдено обновление github {}", link.link());
                         LinkUpdate linkUpdate = new LinkUpdate(0L, link.link(), "update description", List.of(chatId));
                         updateClient.sendUpdate(linkUpdate);
@@ -102,9 +108,13 @@ public class LinksService {
                     log.info("Проверка stackoverflow ссылки {}", link.link());
                     Matcher matcher = SupportedResource.STACK_OVERFLOW.pattern().matcher(link.link());
                     matcher.find();
-                    StackOverflowResponse stackOverflowResponse = stackOverflowClient.getQuestion(Long.parseLong(matcher.group("id")));
-                    log.info("Последнее обновление {}", stackOverflowResponse.items().getFirst().lastActivityDate());
-                    if (link.lastUpdateTimestamp() < stackOverflowResponse.items().getFirst().lastActivityDate()) {
+                    StackOverflowResponse stackOverflowResponse =
+                            stackOverflowClient.getQuestion(Long.parseLong(matcher.group("id")));
+                    log.info(
+                            "Последнее обновление {}",
+                            stackOverflowResponse.items().getFirst().lastActivityDate());
+                    if (link.lastUpdateTimestamp()
+                            < stackOverflowResponse.items().getFirst().lastActivityDate()) {
                         log.info("Найдено обновление stackoverflow {}", link.link());
                         LinkUpdate linkUpdate = new LinkUpdate(0L, link.link(), "update description", List.of(chatId));
                         updateClient.sendUpdate(linkUpdate);
