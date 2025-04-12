@@ -8,7 +8,6 @@ import backend.academy.common.model.Resource;
 import backend.academy.common.util.UriParser;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
-import java.net.URISyntaxException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -36,7 +35,7 @@ public class TrackCommand implements Command {
         log.info("Processing /track command for chat: {}", chatId);
 
         if (BotUtils.getArguments(update).isEmpty()
-            || BotUtils.getArguments(update).size() != 1) {
+                || BotUtils.getArguments(update).size() != 1) {
             log.warn("No valid URL argument provided in /track command for chat: {}", chatId);
             statesService.setState(chatId, new State(StateEnum.WAITING_FOR_URL));
             return new SendMessage(chatId, "Enter URL");
@@ -55,6 +54,5 @@ public class TrackCommand implements Command {
         statesService.getState(chatId).uri(uri);
         log.debug("State updated to WAITING_FOR_TAGS with URI {} for chat: {}", uri, chatId);
         return new SendMessage(chatId, "Enter tags for URL: " + uri);
-
     }
 }

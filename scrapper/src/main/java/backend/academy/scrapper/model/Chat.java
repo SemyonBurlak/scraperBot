@@ -1,4 +1,3 @@
 package backend.academy.scrapper.model;
 
-public record Chat(long id) {
-}
+public record Chat(long id) {}

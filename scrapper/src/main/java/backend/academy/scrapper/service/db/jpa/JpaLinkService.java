@@ -9,7 +9,6 @@ import backend.academy.scrapper.service.db.LinkService;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -30,14 +29,14 @@ public class JpaLinkService implements LinkService {
     @Override
     public boolean addLink(long chatId, Link link) {
 
-
         if (linkDao.findByUrl(link.url()) != null) {
             return false;
         }
 
         LinkEntity linkEntity = LinkEntity.builder()
-            .url(link.url())
-            .updatedAt(LocalDateTime.ofInstant(link.updatedAt(), ZoneOffset.UTC)).build();
+                .url(link.url())
+                .updatedAt(LocalDateTime.ofInstant(link.updatedAt(), ZoneOffset.UTC))
+                .build();
 
         linkDao.save(linkEntity);
 
@@ -46,10 +45,10 @@ public class JpaLinkService implements LinkService {
         }
 
         SubscriptionEntity subscription = SubscriptionEntity.builder()
-            .chatId(chatId)
-            .linkId(linkEntity.id())
-            .createdAt(LocalDateTime.now())
-            .build();
+                .chatId(chatId)
+                .linkId(linkEntity.id())
+                .createdAt(LocalDateTime.now())
+                .build();
         subscriptionDao.save(subscription);
         return true;
     }
@@ -107,11 +106,11 @@ public class JpaLinkService implements LinkService {
     public List<Link> getLinks(long chatId) {
         List<SubscriptionEntity> subscriptionEntities = subscriptionDao.findByChatId(chatId);
         return subscriptionEntities.stream()
-            .map(sub -> linkDao.findById(sub.linkId()))
-            .filter(Optional::isPresent)
-            .map(Optional::get)
-            .map(this::mapEntityToLink)
-            .toList();
+                .map(sub -> linkDao.findById(sub.linkId()))
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .map(this::mapEntityToLink)
+                .toList();
     }
 
     @Override
@@ -126,14 +125,12 @@ public class JpaLinkService implements LinkService {
 
     @Override
     public List<Link> getLinksWithPagination(int pageNum, int pageSize) {
-        return linkDao.findAll(PageRequest.of(pageNum, pageSize))
-            .getContent().stream()
-            .map(this::mapEntityToLink)
-            .toList();
+        return linkDao.findAll(PageRequest.of(pageNum, pageSize)).getContent().stream()
+                .map(this::mapEntityToLink)
+                .toList();
     }
 
     private Link mapEntityToLink(LinkEntity entity) {
         return new Link(entity.url(), List.of(), List.of(), entity.updatedAt().toInstant(ZoneOffset.UTC));
     }
-
 }

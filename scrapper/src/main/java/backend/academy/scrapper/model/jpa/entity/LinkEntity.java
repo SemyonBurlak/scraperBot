@@ -1,9 +1,8 @@
 package backend.academy.scrapper.model.jpa.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
-
 import java.time.LocalDateTime;
+import lombok.*;
 
 @Entity
 @Table(name = "links")

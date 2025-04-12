@@ -18,35 +18,20 @@ import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 @ConfigurationProperties(prefix = "app", ignoreUnknownFields = false)
 @EnableScheduling
 public record ScrapperConfig(
-    @NotEmpty String accessType,
-    Scheduler scheduler,
-    GitHubCredentials gitHub,
-    StackOverflowCredentials stackOverflow,
-    BotCredentials bot
-) {
+        @NotEmpty String accessType,
+        Scheduler scheduler,
+        GitHubCredentials gitHub,
+        StackOverflowCredentials stackOverflow,
+        BotCredentials bot) {
 
-    public record Scheduler(
-        @NotEmpty String delay,
-        @NotEmpty String pageSize
-    ) {
-    }
+    public record Scheduler(@NotEmpty String delay, @NotEmpty String pageSize) {}
 
-    public record GitHubCredentials(
-        @NotEmpty String url,
-        @NotEmpty String token
-    ) {
-    }
+    public record GitHubCredentials(@NotEmpty String url, @NotEmpty String token) {}
 
     public record StackOverflowCredentials(
-        @NotEmpty String key,
-        @NotEmpty String accessToken,
-        @NotEmpty String url,
-        @NotEmpty String apiVersion
-    ) {
-    }
+            @NotEmpty String key, @NotEmpty String accessToken, @NotEmpty String url, @NotEmpty String apiVersion) {}
 
-    public record BotCredentials(@NotEmpty String url) {
-    }
+    public record BotCredentials(@NotEmpty String url) {}
 
     @Bean
     public GitHubApiClient gitHubClient(RestClient.Builder restClientBuilder, ObjectMapper objectMapper) {
@@ -54,14 +39,13 @@ public record ScrapperConfig(
     }
 
     @Bean
-    public StackOverflowApiClient stackOverflowApiClient(RestClient.Builder restClientBuilder,
-                                                         ObjectMapper objectMapper) {
+    public StackOverflowApiClient stackOverflowApiClient(
+            RestClient.Builder restClientBuilder, ObjectMapper objectMapper) {
         return createClient(
-            restClientBuilder,
-            objectMapper,
-            stackOverflow.url() + "/" + stackOverflow.apiVersion,
-            StackOverflowApiClient.class
-        );
+                restClientBuilder,
+                objectMapper,
+                stackOverflow.url() + "/" + stackOverflow.apiVersion,
+                StackOverflowApiClient.class);
     }
 
     @Bean
@@ -69,16 +53,13 @@ public record ScrapperConfig(
         return createClient(restClientBuilder, objectMapper, bot.url(), BotApiClient.class);
     }
 
-    private <T> T createClient(RestClient.Builder builder, ObjectMapper objectMapper,
-                               String baseUrl, Class<T> clientClass) {
-        RestClient restClient = builder
-            .baseUrl(baseUrl)
-            .messageConverters(converters ->
-                converters.add(new MappingJackson2HttpMessageConverter(objectMapper)))
-            .build();
-        return HttpServiceProxyFactory
-            .builderFor(RestClientAdapter.create(restClient))
-            .build()
-            .createClient(clientClass);
+    private <T> T createClient(
+            RestClient.Builder builder, ObjectMapper objectMapper, String baseUrl, Class<T> clientClass) {
+        RestClient restClient = builder.baseUrl(baseUrl)
+                .messageConverters(converters -> converters.add(new MappingJackson2HttpMessageConverter(objectMapper)))
+                .build();
+        return HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient))
+                .build()
+                .createClient(clientClass);
     }
 }

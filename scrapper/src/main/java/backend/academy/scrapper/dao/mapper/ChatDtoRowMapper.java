@@ -1,10 +1,10 @@
 package backend.academy.scrapper.dao.mapper;
 
 import backend.academy.scrapper.model.dto.ChatDto;
-import org.springframework.jdbc.core.RowMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import org.springframework.jdbc.core.RowMapper;
 
 public class ChatDtoRowMapper implements RowMapper<ChatDto> {
 

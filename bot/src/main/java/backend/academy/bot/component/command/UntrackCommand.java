@@ -2,11 +2,10 @@ package backend.academy.bot.component.command;
 
 import backend.academy.bot.service.BotService;
 import backend.academy.bot.util.BotUtils;
-import backend.academy.common.util.UriParser;
 import backend.academy.common.model.RemoveLinkRequest;
+import backend.academy.common.util.UriParser;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
-import java.net.URISyntaxException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

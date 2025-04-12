@@ -5,13 +5,13 @@ import backend.academy.scrapper.client.GitHubApiClient;
 import backend.academy.scrapper.exception.InvalidParameterException;
 import backend.academy.scrapper.model.github.GitHubIssue;
 import backend.academy.scrapper.model.github.GitHubResponse;
+import java.time.Instant;
+import java.util.List;
+import java.util.regex.Matcher;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
-import java.time.Instant;
-import java.util.List;
-import java.util.regex.Matcher;
 
 @RequiredArgsConstructor
 @Slf4j
@@ -23,7 +23,8 @@ public class GitHubApiService {
     public Instant getLastUpdateInstant(String url) {
         try {
             Repo repo = parseRepo(url);
-            GitHubResponse response = gitHubApiClient.getGitHubIssuesResponse(repo.owner, repo.repo, Instant.EPOCH.toString());
+            GitHubResponse response =
+                    gitHubApiClient.getGitHubIssuesResponse(repo.owner, repo.repo, Instant.EPOCH.toString());
             if (response.totalCount() == 0) {
                 return Instant.EPOCH;
             }
@@ -36,7 +37,8 @@ public class GitHubApiService {
     public List<GitHubIssue> getUpdates(String url, Instant lastUpdate) {
         try {
             Repo repo = parseRepo(url);
-            GitHubResponse response = gitHubApiClient.getGitHubIssuesResponse(repo.owner, repo.repo, lastUpdate.plusSeconds(1L).toString());
+            GitHubResponse response = gitHubApiClient.getGitHubIssuesResponse(
+                    repo.owner, repo.repo, lastUpdate.plusSeconds(1L).toString());
             if (response.totalCount() == 0) {
                 return List.of();
             }
@@ -54,6 +56,5 @@ public class GitHubApiService {
         throw new InvalidParameterException("Invalid URL: " + url);
     }
 
-    record Repo(String owner, String repo) {
-    }
+    record Repo(String owner, String repo) {}
 }

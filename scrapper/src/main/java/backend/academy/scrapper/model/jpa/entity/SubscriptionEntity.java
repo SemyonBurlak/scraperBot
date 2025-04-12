@@ -1,13 +1,16 @@
 package backend.academy.scrapper.model.jpa.entity;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 import lombok.*;
 
-import java.time.LocalDateTime;
-
 @Entity
-@Table(name = "subscriptions",
-    uniqueConstraints = @UniqueConstraint(name = "unique_chat_link", columnNames = {"chat_id", "link_id"}))
+@Table(
+        name = "subscriptions",
+        uniqueConstraints =
+                @UniqueConstraint(
+                        name = "unique_chat_link",
+                        columnNames = {"chat_id", "link_id"}))
 @Getter
 @Setter
 @NoArgsConstructor

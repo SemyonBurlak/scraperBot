@@ -4,8 +4,6 @@ import backend.academy.common.model.AddLinkRequest;
 import backend.academy.common.model.LinkResponse;
 import backend.academy.common.model.ListLinksResponse;
 import backend.academy.common.model.RemoveLinkRequest;
-import backend.academy.common.model.Response;
-import io.micrometer.tracing.Link;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;

@@ -7,18 +7,18 @@ import backend.academy.common.model.ListLinksResponse;
 import backend.academy.common.model.RemoveLinkRequest;
 import backend.academy.common.model.Resource;
 import backend.academy.common.util.UriParser;
-import backend.academy.scrapper.model.Link;
 import backend.academy.scrapper.exception.InvalidParameterException;
 import backend.academy.scrapper.exception.ResourceNotFoundException;
+import backend.academy.scrapper.model.Link;
 import backend.academy.scrapper.service.db.LinkService;
 import backend.academy.scrapper.service.github.GitHubApiService;
 import backend.academy.scrapper.service.stackoverflow.StackOverflowApiService;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import jakarta.validation.Valid;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -34,10 +34,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
-
-/**
- * Контроллер для управления ссылками, связанными с чатами.
- */
+/** Контроллер для управления ссылками, связанными с чатами. */
 @Slf4j
 @RestController
 @RequestMapping("/links")
@@ -57,31 +54,27 @@ public class LinkController {
         try {
             List<Link> links = linkService.getLinks(tgChatId);
             List<LinkResponse> linkResponses = links.stream()
-                .map(link -> new LinkResponse(tgChatId, link.url(), link.tags(), link.filters()))
-                .collect(Collectors.toList());
+                    .map(link -> new LinkResponse(tgChatId, link.url(), link.tags(), link.filters()))
+                    .collect(Collectors.toList());
             ListLinksResponse response = new ListLinksResponse(linkResponses, linkResponses.size());
             log.info("Найдено {} ссылок для чата {}", linkResponses.size(), tgChatId);
-            return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(response);
+            return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(response);
         } catch (InvalidParameterException e) {
             log.error("Неверные параметры запроса при получении ссылок для чата {}: {}", tgChatId, e.getMessage());
             return buildErrorResponse(
-                "Некорректные параметры запроса",
-                "400",
-                "InvalidParameterException",
-                e.getMessage(),
-                HttpStatus.BAD_REQUEST,
-                e
-            );
+                    "Некорректные параметры запроса",
+                    "400",
+                    "InvalidParameterException",
+                    e.getMessage(),
+                    HttpStatus.BAD_REQUEST,
+                    e);
         }
     }
 
-
     @PostMapping
     @ResponseBody
-    public ResponseEntity<?> addLink(@RequestHeader("Tg-Chat-Id") Long tgChatId,
-                                     @Valid @RequestBody AddLinkRequest request) {
+    public ResponseEntity<?> addLink(
+            @RequestHeader("Tg-Chat-Id") Long tgChatId, @Valid @RequestBody AddLinkRequest request) {
         log.info("Добавление ссылки '{}' для чата {}", request.link(), tgChatId);
         try {
             String url = request.link();
@@ -90,53 +83,42 @@ public class LinkController {
                 throw new ResourceNotFoundException("Не удалось спарсить ссылку: " + url);
             }
             Instant lastCreationInstant = fetchLastCreationInstant(url, resource);
-            boolean addedCount = linkService.addLink(tgChatId,
-                new Link(url, request.tags(), request.filters(), lastCreationInstant));
+            boolean addedCount = linkService.addLink(
+                    tgChatId, new Link(url, request.tags(), request.filters(), lastCreationInstant));
             if (!addedCount) {
                 log.info("Ссылка '{}' уже существует для чата {}", url, tgChatId);
             }
             LinkResponse response = new LinkResponse(tgChatId, url, request.tags(), request.filters());
             log.info("Ссылка '{}' успешно добавлена для чата {}", url, tgChatId);
-            return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(response);
+            return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(response);
         } catch (ResourceNotFoundException e) {
             log.warn("Ресурс не найден для ссылки {}", request.link(), e);
-            return buildErrorResponse(
-                "Ресурс не найден",
-                "404",
-                "Not found",
-                e.getMessage(),
-                HttpStatus.NOT_FOUND,
-                e
-            );
+            return buildErrorResponse("Ресурс не найден", "404", "Not found", e.getMessage(), HttpStatus.NOT_FOUND, e);
         } catch (InvalidParameterException e) {
             log.error("Неверные параметры запроса при добавлении ссылки для чата {}: {}", tgChatId, e.getMessage());
             return buildErrorResponse(
-                "Некорректные параметры запроса",
-                "400",
-                "InvalidParameterException",
-                e.getMessage(),
-                HttpStatus.BAD_REQUEST,
-                e
-            );
-        } catch (Exception e) {  // На случай непредвиденной ошибки
+                    "Некорректные параметры запроса",
+                    "400",
+                    "InvalidParameterException",
+                    e.getMessage(),
+                    HttpStatus.BAD_REQUEST,
+                    e);
+        } catch (Exception e) { // На случай непредвиденной ошибки
             log.error("Ошибка при добавлении ссылки для чата {}: {}", tgChatId, e.getMessage());
             return buildErrorResponse(
-                "Ошибка при добавлении ссылки",
-                "500",
-                "InternalServerError",
-                e.getMessage(),
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                e
-            );
+                    "Ошибка при добавлении ссылки",
+                    "500",
+                    "InternalServerError",
+                    e.getMessage(),
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    e);
         }
     }
 
     @DeleteMapping
     @ResponseBody
-    public ResponseEntity<?> removeLink(@RequestHeader("Tg-Chat-Id") Long tgChatId,
-                                        @Valid @RequestBody RemoveLinkRequest request) {
+    public ResponseEntity<?> removeLink(
+            @RequestHeader("Tg-Chat-Id") Long tgChatId, @Valid @RequestBody RemoveLinkRequest request) {
         log.info("Удаление ссылки '{}' для чата {}", request.link(), tgChatId);
         try {
             boolean isRemoved = linkService.removeLink(tgChatId, request.link());
@@ -145,40 +127,29 @@ public class LinkController {
             }
             LinkResponse response = new LinkResponse(tgChatId, request.link(), List.of(), List.of());
             log.info("Ссылка '{}' успешно удалена для чата {}", request.link(), tgChatId);
-            return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(response);
+            return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(response);
         } catch (ResourceNotFoundException e) {
             log.error("Не найдена ссылка для удаления в чате {}: {}", tgChatId, e.getMessage());
             return buildErrorResponse(
-                "Ссылка не найдена",
-                "404",
-                "ResourceNotFoundException",
-                e.getMessage(),
-                HttpStatus.NOT_FOUND,
-                e
-            );
+                    "Ссылка не найдена", "404", "ResourceNotFoundException", e.getMessage(), HttpStatus.NOT_FOUND, e);
         } catch (InvalidParameterException e) {
             log.error("Неверные параметры запроса при удалении ссылки для чата {}: {}", tgChatId, e.getMessage());
             return buildErrorResponse(
-                "Некорректные параметры запроса",
-                "400",
-                "InvalidParameterException",
-                e.getMessage(),
-                HttpStatus.BAD_REQUEST,
-                e
-            );
+                    "Некорректные параметры запроса",
+                    "400",
+                    "InvalidParameterException",
+                    e.getMessage(),
+                    HttpStatus.BAD_REQUEST,
+                    e);
         } catch (Exception e) {
             log.error("Ошибка при удалении ссылки для чата {}: {}", tgChatId, e.getMessage());
             return buildErrorResponse(
-                "Ошибка при удалении ссылки",
-
-                "500",
-                "InternalServerError",
-                e.getMessage(),
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                e
-            );
+                    "Ошибка при удалении ссылки",
+                    "500",
+                    "InternalServerError",
+                    e.getMessage(),
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    e);
         }
     }
 
@@ -205,16 +176,13 @@ public class LinkController {
         }
     }
 
-
     private ResponseEntity<ApiErrorResponse> buildErrorResponse(
-        String message, String code, String title, String detail, HttpStatus status, Exception e) {
+            String message, String code, String title, String detail, HttpStatus status, Exception e) {
         ApiErrorResponse response = new ApiErrorResponse(message, code, title, detail, getStackTrace(e));
         return new ResponseEntity<>(response, status);
     }
 
     private String[] getStackTrace(Throwable e) {
-        return Arrays.stream(e.getStackTrace())
-            .map(StackTraceElement::toString)
-            .toArray(String[]::new);
+        return Arrays.stream(e.getStackTrace()).map(StackTraceElement::toString).toArray(String[]::new);
     }
 }

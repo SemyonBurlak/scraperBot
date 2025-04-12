@@ -22,7 +22,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-
 @RequiredArgsConstructor
 @Component
 @Slf4j
@@ -75,21 +74,22 @@ public class Scheduler {
             throw new InvalidParameterException("Invalid resource");
         }
 
-        // Получаем время последнего обновления и набор обновлений в зависимости от типа ресурса
+
         Instant updatedAt;
-        List<LinkUpdate> linkUpdates = switch (resource) {
-            case GITHUB -> {
-                log.info("Проверка GitHub ресурса: {}", link.url());
-                updatedAt = gitHubApiService.getLastUpdateInstant(link.url());
-                yield getGitHubLinkUpdates(link);
-            }
-            case STACK_OVERFLOW -> {
-                log.info("Обработка StackOverflow ресурса: {}", link.url());
-                updatedAt = stackOverflowApiService.getLastCreationInstant(link.url());
-                yield getStackOverflowLinkUpdates(link);
-            }
-            default -> throw new InvalidParameterException("Invalid resource: " + resource);
-        };
+        List<LinkUpdate> linkUpdates =
+                switch (resource) {
+                    case GITHUB -> {
+                        log.info("Проверка GitHub ресурса: {}", link.url());
+                        updatedAt = gitHubApiService.getLastUpdateInstant(link.url());
+                        yield getGitHubLinkUpdates(link);
+                    }
+                    case STACK_OVERFLOW -> {
+                        log.info("Обработка StackOverflow ресурса: {}", link.url());
+                        updatedAt = stackOverflowApiService.getLastCreationInstant(link.url());
+                        yield getStackOverflowLinkUpdates(link);
+                    }
+                    default -> throw new InvalidParameterException("Invalid resource: " + resource);
+                };
 
         log.info(linkUpdates.toString());
 
@@ -111,34 +111,31 @@ public class Scheduler {
 
     private List<LinkUpdate> getGitHubLinkUpdates(Link link) {
         List<GitHubIssue> gitHubIssues = gitHubApiService.getUpdates(link.url(), link.updatedAt());
-        // Получаем идентификаторы чатов, связанных с данным URL
-        List<Long> chatIds = chatService.getChats(link.url()).stream()
-            .map(Chat::id)
-            .collect(Collectors.toList());
+
+        List<Long> chatIds =
+                chatService.getChats(link.url()).stream().map(Chat::id).collect(Collectors.toList());
 
         return gitHubIssues.stream()
-            .map(issue -> new LinkUpdate(
-                0L,
-                link.url(),
-                issue.title() + " " + issue.body() + " " + issue.user().login(),
-                chatIds))
-            .collect(Collectors.toList());
+                .map(issue -> new LinkUpdate(
+                        0L,
+                        link.url(),
+                        issue.title() + " " + issue.body() + " " + issue.user().login(),
+                        chatIds))
+                .collect(Collectors.toList());
     }
 
     private List<LinkUpdate> getStackOverflowLinkUpdates(Link link) {
         List<StackOverflowResponseItem> items = stackOverflowApiService.getUpdates(link.url(), link.updatedAt());
-        // Получаем идентификаторы чатов, связанных с данным URL
-        List<Long> chatIds = chatService.getChats(link.url()).stream()
-            .map(Chat::id)
-            .collect(Collectors.toList());
+
+        List<Long> chatIds =
+                chatService.getChats(link.url()).stream().map(Chat::id).collect(Collectors.toList());
 
         return items.stream()
-            .map(item -> new LinkUpdate(
-                0L,
-                link.url(),
-                item.title() + " " + item.body() + " " + item.owner().displayName(),
-                chatIds))
-            .collect(Collectors.toList());
+                .map(item -> new LinkUpdate(
+                        0L,
+                        link.url(),
+                        item.title() + " " + item.body() + " " + item.owner().displayName(),
+                        chatIds))
+                .collect(Collectors.toList());
     }
-
 }

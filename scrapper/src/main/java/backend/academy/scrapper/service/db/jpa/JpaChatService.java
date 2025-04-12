@@ -78,10 +78,10 @@ public class JpaChatService implements ChatService {
         List<SubscriptionEntity> subscriptions = jpaSubscriptionDao.findByLinkId(link.id());
 
         return subscriptions.stream()
-            .map(sub -> jpaChatDao.findById(sub.chatId()))
-            .filter(Optional::isPresent)
-            .map(Optional::get)
-            .map(chat -> new Chat(chat.id()))
-            .collect(Collectors.toList());
+                .map(sub -> jpaChatDao.findById(sub.chatId()))
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .map(chat -> new Chat(chat.id()))
+                .collect(Collectors.toList());
     }
 }

@@ -5,12 +5,11 @@ import backend.academy.bot.model.State;
 import backend.academy.bot.service.BotService;
 import backend.academy.bot.service.StatesService;
 import backend.academy.bot.util.BotUtils;
-import backend.academy.common.util.UriParser;
 import backend.academy.common.model.AddLinkRequest;
+import backend.academy.common.util.UriParser;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
 import jakarta.validation.constraints.NotNull;
-import java.net.URISyntaxException;
 import java.util.List;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -83,12 +82,11 @@ public class UpdatesHandler {
 
         String uri = message.split("\\s")[0];
 
-
         if (UriParser.determineSupportedResource(uri) == null) {
             log.warn("Не удалость определить ресурс {}, {}", chatId, uri);
             return new SendMessage(
-                chatId,
-                "Неверный формат ссылки. Убедитесь, что ссылка ведет на обсуждение StacOverflow или репозиторий GitHub");
+                    chatId,
+                    "Неверный формат ссылки. Убедитесь, что ссылка ведет на обсуждение StacOverflow или репозиторий GitHub");
         }
         log.info("URI успешно определен {} для чата {}", uri, chatId);
 
@@ -134,9 +132,9 @@ public class UpdatesHandler {
         log.info("Добавлена ссылка для чата {}: {}", chatId, addLinkRequest.link());
 
         String stringBuilder = "Добавлена ссылка: \n" + "URL: "
-            + addLinkRequest.link() + "\n" + "Теги: "
-            + addLinkRequest.tags() + "\n" + "Фильтры: "
-            + addLinkRequest.filters() + "\n";
+                + addLinkRequest.link() + "\n" + "Теги: "
+                + addLinkRequest.tags() + "\n" + "Фильтры: "
+                + addLinkRequest.filters() + "\n";
 
         statesService.removeState(chatId);
         log.debug("Удалено состояние для чата {}", chatId);

@@ -3,11 +3,11 @@ package backend.academy.scrapper.service.db.jdbc;
 import backend.academy.scrapper.dao.jdbc.JdbcChatDao;
 import backend.academy.scrapper.model.Chat;
 import backend.academy.scrapper.service.db.ChatService;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 @Service

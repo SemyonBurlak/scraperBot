@@ -11,5 +11,8 @@ import org.springframework.web.service.annotation.HttpExchange;
 public interface GitHubApiClient {
 
     @GetExchange("/search/issues?q=repo:{owner}/{repo}+is:issue+created:>={isoFromDate}&sort=created&order=desc")
-    GitHubResponse getGitHubIssuesResponse(@PathVariable("owner") String owner, @PathVariable("repo") String repo, @PathVariable("isoFromDate") String fromDate);
+    GitHubResponse getGitHubIssuesResponse(
+            @PathVariable("owner") String owner,
+            @PathVariable("repo") String repo,
+            @PathVariable("isoFromDate") String fromDate);
 }

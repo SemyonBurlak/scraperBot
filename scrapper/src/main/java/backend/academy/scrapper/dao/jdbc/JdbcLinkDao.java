@@ -1,7 +1,7 @@
 package backend.academy.scrapper.dao.jdbc;
 
-import backend.academy.scrapper.model.dto.LinkDto;
 import backend.academy.scrapper.dao.mapper.LinkDtoRowMapper;
+import backend.academy.scrapper.model.dto.LinkDto;
 import java.sql.PreparedStatement;
 import java.sql.Timestamp;
 import java.util.List;
@@ -18,21 +18,21 @@ public class JdbcLinkDao {
 
     private final JdbcTemplate jdbcTemplate;
 
-    /**
-     * @return id вопроса
-     */
+    /** @return id вопроса */
     public long add(String url, Timestamp updatedAt) {
-        String sql = "INSERT INTO links (url, updated_at) VALUES (?, ?) " +
-            "ON CONFLICT (url) DO UPDATE SET updated_at = EXCLUDED.updated_at " +
-            "RETURNING id";
+        String sql = "INSERT INTO links (url, updated_at) VALUES (?, ?) "
+                + "ON CONFLICT (url) DO UPDATE SET updated_at = EXCLUDED.updated_at "
+                + "RETURNING id";
         ;
         KeyHolder keyHolder = new GeneratedKeyHolder();
-        jdbcTemplate.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(sql, new String[]{"id"});
-            ps.setString(1, url);
-            ps.setTimestamp(2, updatedAt);
-            return ps;
-        }, keyHolder);
+        jdbcTemplate.update(
+                connection -> {
+                    PreparedStatement ps = connection.prepareStatement(sql, new String[] {"id"});
+                    ps.setString(1, url);
+                    ps.setTimestamp(2, updatedAt);
+                    return ps;
+                },
+                keyHolder);
         return Objects.requireNonNull(keyHolder.getKey()).longValue();
     }
 
@@ -48,9 +48,8 @@ public class JdbcLinkDao {
 
     //  Удаляет ссылку из Links, если никто на нее больше не подписан
     public boolean removeIfSubscriptionNotExistsByUrl(String url) {
-        String sql = "DELETE FROM links " +
-            "WHERE url = ? " +
-            "AND NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.link_id = links.id)";
+        String sql = "DELETE FROM links " + "WHERE url = ? "
+                + "AND NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.link_id = links.id)";
 
         return jdbcTemplate.update(sql, url) > 0;
     }
@@ -79,5 +78,4 @@ public class JdbcLinkDao {
         String sql = "UPDATE links SET  updated_at = ? WHERE url = ?";
         return jdbcTemplate.update(sql, updatedAt, url);
     }
-
 }

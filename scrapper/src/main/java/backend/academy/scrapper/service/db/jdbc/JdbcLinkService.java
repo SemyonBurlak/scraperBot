@@ -1,11 +1,10 @@
 package backend.academy.scrapper.service.db.jdbc;
 
-
-import backend.academy.scrapper.model.dto.LinkDto;
 import backend.academy.scrapper.dao.jdbc.JdbcLinkDao;
 import backend.academy.scrapper.dao.jdbc.JdbcSubscriptionDao;
 import backend.academy.scrapper.dao.jdbc.JdbcSubscriptionTagDao;
 import backend.academy.scrapper.model.Link;
+import backend.academy.scrapper.model.dto.LinkDto;
 import backend.academy.scrapper.service.db.LinkService;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -25,7 +24,6 @@ public class JdbcLinkService implements LinkService {
     private final JdbcLinkDao linkDao;
     private final JdbcSubscriptionDao subscriptionDao;
     private final JdbcSubscriptionTagDao subscriptionTagDao;
-
 
     // TODO: добавить добавление тегов и фильтров
     @Override
@@ -89,7 +87,8 @@ public class JdbcLinkService implements LinkService {
 
     private List<Link> mapDtosToLinks(List<LinkDto> dtos) {
         return dtos.stream()
-            .map(dto -> new Link(dto.url(), List.of(), List.of(), dto.updatedAt().toInstant()))
-            .collect(Collectors.toList());
+                .map(dto -> new Link(
+                        dto.url(), List.of(), List.of(), dto.updatedAt().toInstant()))
+                .collect(Collectors.toList());
     }
 }

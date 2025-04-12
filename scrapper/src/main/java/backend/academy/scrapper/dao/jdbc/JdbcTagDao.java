@@ -2,7 +2,6 @@ package backend.academy.scrapper.dao.jdbc;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Repository;
 
 @RequiredArgsConstructor

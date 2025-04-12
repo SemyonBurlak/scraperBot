@@ -68,7 +68,8 @@ public class StackOverflowApiService {
             log.info(answerResponse.items() + " " + commentsResponse.items());
 
             log.info(String.valueOf(answerResponse.items().size()));
-            return Stream.concat(answerResponse.items().stream(), commentsResponse.items().stream()).collect(Collectors.toList());
+            return Stream.concat(answerResponse.items().stream(), commentsResponse.items().stream())
+                    .collect(Collectors.toList());
         } catch (WebClientResponseException e) {
             throw e;
         }
