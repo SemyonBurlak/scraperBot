@@ -2,6 +2,7 @@ package backend.academy.bot.service;
 
 import backend.academy.bot.client.ScrapperApiClient;
 import backend.academy.common.model.AddLinkRequest;
+import backend.academy.common.model.ApiErrorResponse;
 import backend.academy.common.model.LinkResponse;
 import backend.academy.common.model.ListLinksResponse;
 import backend.academy.common.model.RemoveLinkRequest;
@@ -12,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 
 @Service
 @Slf4j
@@ -27,7 +29,7 @@ public class BotService {
         } else {
             log.error("Ошибка регистриции чата (id {}). HTTP status: {}", chatId, response.getStatusCode());
             throw new RuntimeException(
-                    "Ошибка регистриции чата (id " + chatId + "). HTTP status: " + response.getStatusCode());
+                "Ошибка регистриции чата (id " + chatId + "). HTTP status: " + response.getStatusCode());
         }
     }
 
@@ -43,18 +45,22 @@ public class BotService {
         } else {
             log.error("Ошибка регистриции чата (id {}). HTTP status: {}", chatId, response.getStatusCode());
             throw new RuntimeException(
-                    "Ошибка получения ссылок (chat id:  " + chatId + "). HTTP status: " + response.getStatusCode());
+                "Ошибка получения ссылок (chat id:  " + chatId + "). HTTP status: " + response.getStatusCode());
         }
     }
 
-    public ResponseEntity<LinkResponse> addLink(long chatId, AddLinkRequest linkRequest)
-            throws HttpClientErrorException {
+    public ResponseEntity<LinkResponse> addLink(long chatId, AddLinkRequest linkRequest) {
         log.info("Добавление ссылки {} для чата {}", chatId, linkRequest.toString());
-        return scrapperApiClient.addLink(chatId, linkRequest);
+        try {
+            return scrapperApiClient.addLink(chatId, linkRequest);
+        } catch (HttpServerErrorException | HttpClientErrorException e) {
+            log.error("Error occurred while adding link: {}", e.getResponseBodyAsString());
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
     public ResponseEntity<LinkResponse> removeLink(long chatId, RemoveLinkRequest request)
-            throws HttpClientErrorException {
+        throws HttpClientErrorException {
         log.info("Удаление ссылки {} для чата {}", request.link(), chatId);
         return scrapperApiClient.removeLink(chatId, request);
     }

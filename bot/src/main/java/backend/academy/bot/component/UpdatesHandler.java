@@ -5,7 +5,7 @@ import backend.academy.bot.model.State;
 import backend.academy.bot.service.BotService;
 import backend.academy.bot.service.StatesService;
 import backend.academy.bot.util.BotUtils;
-import backend.academy.bot.util.UriParser;
+import backend.academy.common.util.UriParser;
 import backend.academy.common.model.AddLinkRequest;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
@@ -83,15 +83,14 @@ public class UpdatesHandler {
 
         String uri = message.split("\\s")[0];
 
-        try {
-            UriParser.parseUri(uri);
-            log.info("URI успешно спарсен {} для чата {}", uri, chatId);
-        } catch (URISyntaxException e) {
-            log.warn("URISyntaxException для чата {}: {}", chatId, uri, e);
+
+        if (UriParser.determineSupportedResource(uri) == null) {
+            log.warn("Не удалость определить ресурс {}, {}", chatId, uri);
             return new SendMessage(
-                    chatId,
-                    "Неверный формат ссылки. Убедитесь, что ссылка ведет на обсуждение StacOverflow или репозиторий GitHub");
+                chatId,
+                "Неверный формат ссылки. Убедитесь, что ссылка ведет на обсуждение StacOverflow или репозиторий GitHub");
         }
+        log.info("URI успешно определен {} для чата {}", uri, chatId);
 
         state.uri(uri);
         state.stateEnum(StateEnum.WAITING_FOR_TAGS);
@@ -126,16 +125,18 @@ public class UpdatesHandler {
 
         try {
             botService.addLink(chatId, addLinkRequest);
+
         } catch (HttpClientErrorException e) {
             log.warn("HTTP 4xx ошибка {}: status={}, body={}", chatId, e.getStatusCode(), e.getResponseBodyAsString());
+            statesService.removeState(chatId);
             return new SendMessage(chatId, "Ошибка при добавлении ссылки " + addLinkRequest.link() + ".");
         }
         log.info("Добавлена ссылка для чата {}: {}", chatId, addLinkRequest.link());
 
         String stringBuilder = "Добавлена ссылка: \n" + "URL: "
-                + addLinkRequest.link() + "\n" + "Теги: "
-                + addLinkRequest.tags() + "\n" + "Фильтры: "
-                + addLinkRequest.filters() + "\n";
+            + addLinkRequest.link() + "\n" + "Теги: "
+            + addLinkRequest.tags() + "\n" + "Фильтры: "
+            + addLinkRequest.filters() + "\n";
 
         statesService.removeState(chatId);
         log.debug("Удалено состояние для чата {}", chatId);

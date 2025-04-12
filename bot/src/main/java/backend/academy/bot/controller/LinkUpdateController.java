@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @Slf4j
-@RequestMapping("/updates")
+@RequestMapping("/update")
 @RequiredArgsConstructor
 @SuppressFBWarnings(value = "CRLF_INJECTION_LOGS", justification = "id is a Long and cannot contain CRLF characters")
 public class LinkUpdateController {
@@ -38,7 +38,7 @@ public class LinkUpdateController {
         }
 
         for (long chatId : update.tgChatIds()) {
-            bot.execute(new SendMessage(chatId, "Получено обновление: " + update.url()));
+            bot.execute(new SendMessage(chatId, "Получено обновление: " + update.url() + update.description()));
         }
 
         return ResponseEntity.ok("Update sent...");

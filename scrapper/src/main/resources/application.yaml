@@ -1,18 +1,30 @@
 app:
-  github-token: ${GITHUB_TOKEN} # переменная окружения
-  github-url: ${GITHUB_URL:https://api.github.com}  # URL GitHub API, можно задать дефолтное значение
+  access-type: ORM
+  scheduler:
+    delay: 300_000 # 5 минут
+    page-size: 10
+  github:
+    token: ${GITHUB_TOKEN} # переменная окружения
+    url: ${GITHUB_URL:https://api.github.com}  # URL GitHub API, можно задать дефолтное значение
   stackoverflow:
     key: ${SO_TOKEN_KEY}
     access-token: ${SO_ACCESS_TOKEN}
     url: ${STACKOVERFLOW_URL:https://api.stackexchange.com}  # URL StackExchange API
+    api-version: 2.3
   bot:
     url: ${BOT_URL:http://localhost:8080}  # URL Bot API
+
 
 spring:
   application:
     name: Scrapper
+  datasource:
+    username: postgres
+    password: postgres
+    url: "jdbc:postgresql://localhost:5432/scrapper_db"
   liquibase:
-    enabled: false
+    enabled: true
+    change-log: "classpath:./migrations/changelog-master.xml"
   jpa:
     hibernate:
       ddl-auto: validate
