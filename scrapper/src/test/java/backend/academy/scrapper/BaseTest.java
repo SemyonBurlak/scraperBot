@@ -1,7 +1,5 @@
 package backend.academy.scrapper;
 
-
-import org.apache.commons.lang3.function.Suppliers;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -14,11 +12,10 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 public class BaseTest {
 
     @Container
-    private static final PostgreSQLContainer<?> postgres =
-        new PostgreSQLContainer<>("postgres:17.4")
-        .withDatabaseName("testdb")
-        .withUsername("testuser")
-        .withPassword("testpass");
+    private static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17.4")
+            .withDatabaseName("testdb")
+            .withUsername("testuser")
+            .withPassword("testpass");
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {

@@ -1,11 +1,12 @@
 package backend.academy.scrapper;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import backend.academy.scrapper.model.Link;
 import backend.academy.scrapper.service.db.LinkService;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
 public abstract class AbstractLinkServiceTest extends BaseTest {
 
@@ -64,8 +65,9 @@ public abstract class AbstractLinkServiceTest extends BaseTest {
         List<Link> retrievedLinks = linkService().getLinks(CHAT_ID);
         assertNotNull(retrievedLinks, "После обновления список ссылок не должен быть null");
         assertEquals(1, retrievedLinks.size(), "Должна быть найдена одна ссылка");
-        assertEquals(newTimestamp.getEpochSecond(),
-            retrievedLinks.get(0).updatedAt().getEpochSecond(),
-            "Время обновления не соответствует ожидаемому значению");
+        assertEquals(
+                newTimestamp.getEpochSecond(),
+                retrievedLinks.get(0).updatedAt().getEpochSecond(),
+                "Время обновления не соответствует ожидаемому значению");
     }
 }

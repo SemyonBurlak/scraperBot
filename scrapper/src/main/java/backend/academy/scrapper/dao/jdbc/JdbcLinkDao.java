@@ -2,6 +2,7 @@ package backend.academy.scrapper.dao.jdbc;
 
 import backend.academy.scrapper.dao.mapper.LinkDtoRowMapper;
 import backend.academy.scrapper.model.dto.LinkDto;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.sql.PreparedStatement;
 import java.sql.Timestamp;
 import java.util.List;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Repository;
 
 @RequiredArgsConstructor
 @Repository
+@SuppressFBWarnings({"OBL_UNSATISFIED_OBLIGATION_EXCEPTION_EDGE", "SQL_INJECTION_JDBC"})
 public class JdbcLinkDao {
 
     private final JdbcTemplate jdbcTemplate;
@@ -26,7 +28,6 @@ public class JdbcLinkDao {
      * @param updatedAt Время обновления
      * @return идентификатор ссылки
      */
-    @SuppressWarnings({"OBL_UNSATISFIED_OBLIGATION_EXCEPTION_EDGE", "SQL_INJECTION_JDBC"})
     public long add(String url, Timestamp updatedAt) {
         String sql = "INSERT INTO links (url, updated_at) VALUES (?, ?) "
                 + "ON CONFLICT (url) DO UPDATE SET updated_at = EXCLUDED.updated_at "
