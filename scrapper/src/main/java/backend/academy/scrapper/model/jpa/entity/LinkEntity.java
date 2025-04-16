@@ -2,6 +2,7 @@ package backend.academy.scrapper.model.jpa.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import lombok.*;
 
 @Entity
@@ -22,13 +23,7 @@ public class LinkEntity {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @Builder.Default
     @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
-
-    @PrePersist
-    public void prePersist() {
-        if (createdAt == null) {
-            createdAt = LocalDateTime.now();
-        }
-    }
+    private LocalDateTime createdAt = LocalDateTime.now(ZoneId.of("UTC"));
 }

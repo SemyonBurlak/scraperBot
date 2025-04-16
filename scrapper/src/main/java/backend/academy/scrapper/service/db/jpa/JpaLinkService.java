@@ -8,6 +8,7 @@ import backend.academy.scrapper.model.jpa.entity.SubscriptionEntity;
 import backend.academy.scrapper.service.db.LinkService;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
@@ -47,7 +48,7 @@ public class JpaLinkService implements LinkService {
         SubscriptionEntity subscription = SubscriptionEntity.builder()
                 .chatId(chatId)
                 .linkId(linkEntity.id())
-                .createdAt(LocalDateTime.now())
+                .createdAt(LocalDateTime.now(ZoneId.of("UTC")))
                 .build();
         subscriptionDao.save(subscription);
         return true;

@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -28,6 +29,7 @@ import org.springframework.stereotype.Component;
 public class Scheduler {
 
     @Value("${app.scheduler.page-size}")
+    @Setter
     private int pageSize;
 
     private final ChatService chatService;
@@ -74,7 +76,6 @@ public class Scheduler {
             throw new InvalidParameterException("Invalid resource");
         }
 
-
         Instant updatedAt;
         List<LinkUpdate> linkUpdates =
                 switch (resource) {
@@ -90,8 +91,6 @@ public class Scheduler {
                     }
                     default -> throw new InvalidParameterException("Invalid resource: " + resource);
                 };
-
-        log.info(linkUpdates.toString());
 
         log.info("Время последнего обновления: {} (в БД: {})", updatedAt, link.updatedAt());
         // Если имеются обновления, отправляем их

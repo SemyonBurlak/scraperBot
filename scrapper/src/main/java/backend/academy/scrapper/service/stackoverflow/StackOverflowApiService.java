@@ -65,9 +65,6 @@ public class StackOverflowApiService {
             StackOverflowResponse answerResponse = stackOverflowApiClient.getAnswersResponse(questionId, lastUpdate);
             StackOverflowResponse commentsResponse = stackOverflowApiClient.getCommentsResponse(questionId, lastUpdate);
 
-            log.info(answerResponse.items() + " " + commentsResponse.items());
-
-            log.info(String.valueOf(answerResponse.items().size()));
             return Stream.concat(answerResponse.items().stream(), commentsResponse.items().stream())
                     .collect(Collectors.toList());
         } catch (WebClientResponseException e) {

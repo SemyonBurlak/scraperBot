@@ -18,12 +18,20 @@ public class JdbcLinkDao {
 
     private final JdbcTemplate jdbcTemplate;
 
-    /** @return id вопроса */
+    /**
+     * Добавляет ссылку в базу данных или обновляет время обновления, если ссылка уже существует, и возвращает id
+     * ссылки.
+     *
+     * @param url URL ссылки
+     * @param updatedAt Время обновления
+     * @return идентификатор ссылки
+     */
+    @SuppressWarnings({"OBL_UNSATISFIED_OBLIGATION_EXCEPTION_EDGE", "SQL_INJECTION_JDBC"})
     public long add(String url, Timestamp updatedAt) {
         String sql = "INSERT INTO links (url, updated_at) VALUES (?, ?) "
                 + "ON CONFLICT (url) DO UPDATE SET updated_at = EXCLUDED.updated_at "
                 + "RETURNING id";
-        ;
+
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(
                 connection -> {
