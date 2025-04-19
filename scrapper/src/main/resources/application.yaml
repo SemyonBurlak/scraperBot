@@ -23,8 +23,9 @@ spring:
     password: postgres
     url: "jdbc:postgresql://localhost:5432/scrapper_db"
   liquibase:
-    enabled: true
-    change-log: "classpath:./migrations/changelog-master.xml"
+    enabled: false # Можно включить автоматический запуск миграций
+    # указать путь к файлу миграций
+#    change-log: "PATH"
   jpa:
     hibernate:
       ddl-auto: validate
