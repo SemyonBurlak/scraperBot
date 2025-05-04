@@ -14,7 +14,12 @@ import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 
 @Validated
 @ConfigurationProperties(prefix = "app", ignoreUnknownFields = false)
-public record BotConfig(@NotEmpty String telegramToken, @NotEmpty String scrapperUrl) {
+public record BotConfig(
+        @NotEmpty String messageTransport, @NotEmpty String telegramToken, @NotEmpty String scrapperUrl, Kafka kafka) {
+
+    public record Kafka(Topics topics) {
+        public record Topics(@NotEmpty String linkUpdates, @NotEmpty String dlq) {}
+    }
 
     @Bean
     public TelegramBot telegramBot() {

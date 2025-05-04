@@ -33,10 +33,13 @@ Unix:
 ```
 mvnw clean install -DskipTests
 ```
+
 2. Поднять БД и запустить миграции
+
 ```
 docker-compose up
 ```
+
 3. Запустить проект (выполнить команды)
 
 Windows:

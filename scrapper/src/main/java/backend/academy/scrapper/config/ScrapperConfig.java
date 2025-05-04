@@ -19,10 +19,16 @@ import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 @EnableScheduling
 public record ScrapperConfig(
         @NotEmpty String accessType,
+        @NotEmpty String messageTransport,
+        Kafka kafka,
         Scheduler scheduler,
         GitHubCredentials gitHub,
         StackOverflowCredentials stackOverflow,
         BotCredentials bot) {
+
+    public record Kafka(@NotEmpty Topics topics) {
+        public record Topics(@NotEmpty String linkUpdates, @NotEmpty String dlq) {}
+    }
 
     public record Scheduler(@NotEmpty String delay, @NotEmpty String pageSize) {}
 
@@ -44,13 +50,13 @@ public record ScrapperConfig(
         return createClient(
                 restClientBuilder,
                 objectMapper,
-                stackOverflow.url() + "/" + stackOverflow.apiVersion,
+                stackOverflow.url + "/" + stackOverflow.apiVersion,
                 StackOverflowApiClient.class);
     }
 
     @Bean
     public BotApiClient botApiClient(RestClient.Builder restClientBuilder, ObjectMapper objectMapper) {
-        return createClient(restClientBuilder, objectMapper, bot.url(), BotApiClient.class);
+        return createClient(restClientBuilder, objectMapper, bot.url, BotApiClient.class);
     }
 
     private <T> T createClient(

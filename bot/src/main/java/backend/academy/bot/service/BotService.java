@@ -8,6 +8,7 @@ import backend.academy.common.model.RemoveLinkRequest;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -37,6 +38,7 @@ public class BotService {
         return response.getStatusCode().value() != HttpStatus.NOT_FOUND.value();
     }
 
+    @Cacheable(cacheNames = "links", key = "#chatId")
     public ListLinksResponse getLinks(long chatId) {
         ResponseEntity<ListLinksResponse> response = scrapperApiClient.getLinks(chatId);
         if (response.getStatusCode().is2xxSuccessful() && response.hasBody()) {

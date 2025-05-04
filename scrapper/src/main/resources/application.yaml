@@ -1,5 +1,10 @@
 app:
   access-type: ORM
+  message-transport: KAFKA
+  kafka:
+    topics:
+      link-updates: link-updates
+      dlq: link-updates-dlq
   scheduler:
     delay: 300_000 # 5 минут
     page-size: 10
@@ -13,7 +18,6 @@ app:
     api-version: 2.3
   bot:
     url: ${BOT_URL:http://localhost:8080}  # URL Bot API
-
 
 spring:
   application:
@@ -30,6 +34,15 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+    properties:
+      spring.json.trusted.packages: "backend.academy.common.model"
 
 server:
   port: 8081

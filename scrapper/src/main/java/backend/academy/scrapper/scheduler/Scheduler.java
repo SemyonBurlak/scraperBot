@@ -3,7 +3,6 @@ package backend.academy.scrapper.scheduler;
 import backend.academy.common.model.LinkUpdate;
 import backend.academy.common.model.Resource;
 import backend.academy.common.util.UriParser;
-import backend.academy.scrapper.client.BotApiClient;
 import backend.academy.scrapper.exception.InvalidParameterException;
 import backend.academy.scrapper.model.Chat;
 import backend.academy.scrapper.model.Link;
@@ -13,6 +12,7 @@ import backend.academy.scrapper.service.db.ChatService;
 import backend.academy.scrapper.service.db.LinkService;
 import backend.academy.scrapper.service.github.GitHubApiService;
 import backend.academy.scrapper.service.stackoverflow.StackOverflowApiService;
+import backend.academy.scrapper.service.transport.MessageTransport;
 import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -35,7 +35,8 @@ public class Scheduler {
     private final ChatService chatService;
     private final LinkService linkService;
 
-    private final BotApiClient botApiClient;
+    private final MessageTransport messageTransport;
+
     private final GitHubApiService gitHubApiService;
     private final StackOverflowApiService stackOverflowApiService;
 
@@ -103,7 +104,7 @@ public class Scheduler {
             log.info("Обновлена ссылка: {}", link.url());
             // TODO: Отправлять обновления пакетом
             for (LinkUpdate linkUpdate : linkUpdates) {
-                botApiClient.sendUpdate(linkUpdate);
+                messageTransport.sendLinkUpdate(linkUpdate);
             }
         }
     }
