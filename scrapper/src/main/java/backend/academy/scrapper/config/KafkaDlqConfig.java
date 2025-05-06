@@ -25,26 +25,26 @@ public class KafkaDlqConfig {
 
             @Override
             public void onError(
-                    ProducerRecord<String, LinkUpdate> record, RecordMetadata metadata, Exception exception) {
+                ProducerRecord<String, LinkUpdate> record, RecordMetadata metadata, Exception exception) {
 
                 log.error(
-                        "Ошибка отправки в updates-topic. topic={}, key={}, reason={}",
-                        record.topic(),
-                        record.key(),
-                        exception.getMessage());
+                    "Ошибка отправки в updates-topic. topic={}, key={}, reason={}",
+                    record.topic(),
+                    record.key(),
+                    exception.getMessage());
 
                 kafkaTemplate
-                        .send(config.kafka().topics().dlq(), record.key(), record.value())
-                        .whenComplete((res, ex) -> {
-                            if (ex == null) {
-                                log.warn(
-                                        "Cообщение в dlq, partition={}, offset={}",
-                                        res.getRecordMetadata().partition(),
-                                        res.getRecordMetadata().offset());
-                            } else {
-                                log.error("Ошибка отправки в dlq", ex);
-                            }
-                        });
+                    .send(config.kafka().topics().dlq(), record.key(), record.value())
+                    .whenComplete((res, ex) -> {
+                        if (ex == null) {
+                            log.warn(
+                                "Cообщение в dlq, partition={}, offset={}",
+                                res.getRecordMetadata().partition(),
+                                res.getRecordMetadata().offset());
+                        } else {
+                            log.error("Ошибка отправки в dlq", ex);
+                        }
+                    });
             }
         };
     }

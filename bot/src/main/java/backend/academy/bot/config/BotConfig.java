@@ -15,10 +15,11 @@ import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 @Validated
 @ConfigurationProperties(prefix = "app", ignoreUnknownFields = false)
 public record BotConfig(
-        @NotEmpty String messageTransport, @NotEmpty String telegramToken, @NotEmpty String scrapperUrl, Kafka kafka) {
+    @NotEmpty String messageTransport, @NotEmpty String telegramToken, @NotEmpty String scrapperUrl, Kafka kafka) {
 
     public record Kafka(Topics topics) {
-        public record Topics(@NotEmpty String linkUpdates, @NotEmpty String dlq) {}
+        public record Topics(@NotEmpty String linkUpdates, @NotEmpty String dlq) {
+        }
     }
 
     @Bean
@@ -29,13 +30,13 @@ public record BotConfig(
     @Bean
     public ScrapperApiClient scrapperApiClient(RestClient.Builder restClientBuilder, ObjectMapper objectMapper) {
         RestClient restClient = restClientBuilder
-                .baseUrl(scrapperUrl) // Используем URL из переменной конфигурации
-                .messageConverters(converters -> {
-                    converters.add(new MappingJackson2HttpMessageConverter(objectMapper));
-                })
-                .build();
+            .baseUrl(scrapperUrl) // Используем URL из переменной конфигурации
+            .messageConverters(converters -> {
+                converters.add(new MappingJackson2HttpMessageConverter(objectMapper));
+            })
+            .build();
         HttpServiceProxyFactory factory = HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient))
-                .build();
+            .build();
         return factory.createClient(ScrapperApiClient.class);
     }
 }
