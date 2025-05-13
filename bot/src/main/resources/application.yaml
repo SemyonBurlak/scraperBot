@@ -26,7 +26,14 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
     properties:
       spring.json.trusted.packages: "backend.academy.common.model"
-
+  cache:
+    type: redis
+    redis:
+        time-to-live: 60s
+  data:
+    redis:
+      host: localhost
+      port: 6379
 server:
   port: 8080
 

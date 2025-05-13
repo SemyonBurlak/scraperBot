@@ -8,6 +8,7 @@ import backend.academy.common.model.RemoveLinkRequest;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -50,6 +51,7 @@ public class BotService {
         }
     }
 
+    @CacheEvict(cacheNames = "links", key = "#chatId")
     public ResponseEntity<LinkResponse> addLink(long chatId, AddLinkRequest linkRequest) {
         log.info("Добавление ссылки {} для чата {}", chatId, linkRequest.toString());
         try {
@@ -60,6 +62,7 @@ public class BotService {
         }
     }
 
+    @CacheEvict(cacheNames = "links", key = "#chatId")
     public ResponseEntity<LinkResponse> removeLink(long chatId, RemoveLinkRequest request)
         throws HttpClientErrorException {
         log.info("Удаление ссылки {} для чата {}", request.link(), chatId);
