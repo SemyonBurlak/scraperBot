@@ -1,6 +1,8 @@
 package backend.academy.bot.config;
 
 import backend.academy.bot.client.ScrapperApiClient;
+import backend.academy.bot.client.wrap.CbScrapperClient;
+import backend.academy.bot.client.wrap.RetryingScrapperClient;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pengrad.telegrambot.TelegramBot;
 import jakarta.validation.constraints.NotEmpty;
@@ -28,15 +30,15 @@ public record BotConfig(
     }
 
     @Bean
-    public ScrapperApiClient scrapperApiClient(RestClient.Builder restClientBuilder, ObjectMapper objectMapper) {
-        RestClient restClient = restClientBuilder
-            .baseUrl(scrapperUrl) // Используем URL из переменной конфигурации
-            .messageConverters(converters -> {
-                converters.add(new MappingJackson2HttpMessageConverter(objectMapper));
-            })
-            .build();
-        HttpServiceProxyFactory factory = HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient))
-            .build();
-        return factory.createClient(ScrapperApiClient.class);
+    public ScrapperApiClient scrapperApiClient(RestClient.Builder builder, ObjectMapper om,
+                                               BotConfig cfg) {
+        // оригинальный proxy
+        ScrapperApiClient raw = HttpServiceProxyFactory
+            .builderFor(RestClientAdapter.create(builder.baseUrl(cfg.scrapperUrl()).build()))
+            .build()
+            .createClient(ScrapperApiClient.class);
+
+        return new CbScrapperClient(new RetryingScrapperClient(raw)); // сначала retry, затем breaker
     }
+
 }

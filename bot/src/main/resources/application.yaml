@@ -1,5 +1,5 @@
 app:
-  message-transport: KAFKA
+  message-transport: HTTP
   kafka:
     topics:
       link-updates: link-updates
@@ -7,6 +7,11 @@ app:
 
   telegram-token: ${TELEGRAM_TOKEN}  # переменная окружения
   scrapper-url: ${SCRAPPER_URL:http://localhost:8081}  # URL для Scrapper API, можно задать значение по умолчанию
+http:
+  connect-timeout: "PT2S"   # 2 секунды
+  read-timeout: "PT5S"
+bucket4j:
+  enabled: true
 
 spring:
   application:
