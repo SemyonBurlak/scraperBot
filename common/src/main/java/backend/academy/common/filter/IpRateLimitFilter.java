@@ -19,18 +19,24 @@ import org.springframework.stereotype.Component;
 @Component
 public class IpRateLimitFilter implements Filter {
 
-    private final Map<String,Bucket> buckets = new ConcurrentHashMap<>();
+    private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
 
     private static Bucket newBucket() {
-        Refill refill = Refill.intervally(10, Duration.ofSeconds(1)); // 10 rps
-        Bandwidth limit = Bandwidth.classic(10, refill);
-        return Bucket.builder().addLimit(limit).build();
+        // эквивалент «10 запросов в секунду»
+        Bandwidth limit = Bandwidth.builder()
+            .capacity(10)
+            .refillIntervally(10, Duration.ofSeconds(1))
+            .build();
+
+        return Bucket.builder()
+            .addLimit(limit)
+            .build();
     }
 
     @Override
     public void doFilter(ServletRequest req, ServletResponse res,
                          FilterChain chain) throws IOException, ServletException {
-        HttpServletRequest  httpReq  = (HttpServletRequest)  req;
+        HttpServletRequest httpReq = (HttpServletRequest) req;
         HttpServletResponse httpResp = (HttpServletResponse) res;
 
         String ip = httpReq.getRemoteAddr();

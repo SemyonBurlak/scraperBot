@@ -4,7 +4,6 @@ import backend.academy.common.model.LinkUpdate;
 import backend.academy.scrapper.client.BotApiClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 @RequiredArgsConstructor
