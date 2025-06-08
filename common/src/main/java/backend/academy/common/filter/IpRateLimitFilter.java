@@ -2,7 +2,6 @@ package backend.academy.common.filter;
 
 import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Bucket;
-import io.github.bucket4j.Refill;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -24,18 +23,16 @@ public class IpRateLimitFilter implements Filter {
     private static Bucket newBucket() {
         // эквивалент «10 запросов в секунду»
         Bandwidth limit = Bandwidth.builder()
-            .capacity(10)
-            .refillIntervally(10, Duration.ofSeconds(1))
-            .build();
+                .capacity(10)
+                .refillIntervally(10, Duration.ofSeconds(1))
+                .build();
 
-        return Bucket.builder()
-            .addLimit(limit)
-            .build();
+        return Bucket.builder().addLimit(limit).build();
     }
 
     @Override
-    public void doFilter(ServletRequest req, ServletResponse res,
-                         FilterChain chain) throws IOException, ServletException {
+    public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
+            throws IOException, ServletException {
         HttpServletRequest httpReq = (HttpServletRequest) req;
         HttpServletResponse httpResp = (HttpServletResponse) res;
 

@@ -19,8 +19,8 @@ public class RetryingScrapperClient implements ScrapperApiClient {
     private static final int MAX_ATTEMPTS = 3;
     private static final long BACKOFF_MS = 1_000;
 
-    private static final Set<HttpStatus> RETRYABLE =
-        Set.of(HttpStatus.INTERNAL_SERVER_ERROR,
+    private static final Set<HttpStatus> RETRYABLE = Set.of(
+            HttpStatus.INTERNAL_SERVER_ERROR,
             HttpStatus.BAD_GATEWAY,
             HttpStatus.SERVICE_UNAVAILABLE,
             HttpStatus.GATEWAY_TIMEOUT);
@@ -58,8 +58,7 @@ public class RetryingScrapperClient implements ScrapperApiClient {
         while (true) {
             ResponseEntity<T> rsp = call.get();
 
-            if (!RETRYABLE.contains(rsp.getStatusCode()) || --left == 0)
-                return rsp;
+            if (!RETRYABLE.contains(rsp.getStatusCode()) || --left == 0) return rsp;
 
             log.warn("Retryable status {} → осталось попыток {}", rsp.getStatusCode(), left);
             try {

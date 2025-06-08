@@ -8,10 +8,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
-/**
- * RestClient.Builder с таймаутами, основанный
- * исключительно на java.net.http.HttpClient.
- */
+/** RestClient.Builder с таймаутами, основанный исключительно на java.net.http.HttpClient. */
 @Configuration
 @EnableConfigurationProperties(HttpTimeoutProps.class)
 @RequiredArgsConstructor
@@ -24,8 +21,8 @@ public class HttpClientConfig {
 
         // создаём JDK HttpClient с connect-timeout
         java.net.http.HttpClient jdkClient = java.net.http.HttpClient.newBuilder()
-            .connectTimeout(Duration.parse(props.connectTimeout()))
-            .build();
+                .connectTimeout(Duration.parse(props.connectTimeout()))
+                .build();
 
         // оборачиваем его в Spring-фабрику и задаём read-timeout
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(jdkClient);

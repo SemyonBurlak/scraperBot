@@ -29,7 +29,7 @@ public class BotService {
         } else {
             log.error("Ошибка регистриции чата (id {}). HTTP status: {}", chatId, response.getStatusCode());
             throw new RuntimeException(
-                "Ошибка регистриции чата (id " + chatId + "). HTTP status: " + response.getStatusCode());
+                    "Ошибка регистриции чата (id " + chatId + "). HTTP status: " + response.getStatusCode());
         }
     }
 
@@ -46,7 +46,7 @@ public class BotService {
         } else {
             log.error("Ошибка регистриции чата (id {}). HTTP status: {}", chatId, response.getStatusCode());
             throw new RuntimeException(
-                "Ошибка получения ссылок (chat id:  " + chatId + "). HTTP status: " + response.getStatusCode());
+                    "Ошибка получения ссылок (chat id:  " + chatId + "). HTTP status: " + response.getStatusCode());
         }
     }
 
@@ -61,7 +61,7 @@ public class BotService {
     }
 
     public ResponseEntity<LinkResponse> removeLink(long chatId, RemoveLinkRequest request)
-        throws HttpClientErrorException {
+            throws HttpClientErrorException {
         log.info("Удаление ссылки {} для чата {}", request.link(), chatId);
         return scrapperApiClient.removeLink(chatId, request);
     }

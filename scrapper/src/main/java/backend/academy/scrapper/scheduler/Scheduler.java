@@ -13,6 +13,8 @@ import backend.academy.scrapper.service.db.LinkService;
 import backend.academy.scrapper.service.github.GitHubApiService;
 import backend.academy.scrapper.service.stackoverflow.StackOverflowApiService;
 import backend.academy.scrapper.service.transport.MessageTransport;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -34,11 +36,10 @@ public class Scheduler {
 
     private final ChatService chatService;
     private final LinkService linkService;
-
     private final MessageTransport messageTransport;
-
     private final GitHubApiService gitHubApiService;
     private final StackOverflowApiService stackOverflowApiService;
+    private final MeterRegistry registry;
 
     @Scheduled(fixedDelayString = "${app.scheduler.delay}")
     public void schedule() {
@@ -72,10 +73,11 @@ public class Scheduler {
 
     private void processLink(Link link) {
         Resource resource = UriParser.determineSupportedResource(link.url());
-
         if (resource == null) {
             throw new InvalidParameterException("Invalid resource");
         }
+
+        Timer.Sample sample = Timer.start(registry);
 
         Instant updatedAt;
         List<LinkUpdate> linkUpdates =
@@ -93,16 +95,20 @@ public class Scheduler {
                     default -> throw new InvalidParameterException("Invalid resource: " + resource);
                 };
 
-        log.info("Время последнего обновления: {} (в БД: {})", updatedAt, link.updatedAt());
-        // Если имеются обновления, отправляем их
-        if (updatedAt.isAfter(link.updatedAt())) {
+        // останавливаем таймер и записываем перцентильные метрики
+        sample.stop(Timer.builder("scrape_duration_seconds")
+                .description("Duration of one scrape operation")
+                .publishPercentiles(0.5, 0.95, 0.99)
+                .tag("type", resource.name().toLowerCase())
+                .register(registry));
 
+        log.info("Время последнего обновления: {} (в БД: {})", updatedAt, link.updatedAt());
+
+        if (updatedAt.isAfter(link.updatedAt())) {
             if (!linkService.updateUpdatedAtByUrl(link.url(), updatedAt)) {
                 log.warn("Не удалось обновить время: {}", link.url());
             }
-
             log.info("Обновлена ссылка: {}", link.url());
-            // TODO: Отправлять обновления пакетом
             for (LinkUpdate linkUpdate : linkUpdates) {
                 messageTransport.sendLinkUpdate(linkUpdate);
             }
@@ -111,7 +117,6 @@ public class Scheduler {
 
     private List<LinkUpdate> getGitHubLinkUpdates(Link link) {
         List<GitHubIssue> gitHubIssues = gitHubApiService.getUpdates(link.url(), link.updatedAt());
-
         List<Long> chatIds =
                 chatService.getChats(link.url()).stream().map(Chat::id).collect(Collectors.toList());
 
@@ -126,7 +131,6 @@ public class Scheduler {
 
     private List<LinkUpdate> getStackOverflowLinkUpdates(Link link) {
         List<StackOverflowResponseItem> items = stackOverflowApiService.getUpdates(link.url(), link.updatedAt());
-
         List<Long> chatIds =
                 chatService.getChats(link.url()).stream().map(Chat::id).collect(Collectors.toList());
 

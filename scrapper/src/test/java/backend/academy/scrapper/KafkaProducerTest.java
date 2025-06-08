@@ -1,6 +1,12 @@
 package backend.academy.scrapper;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.common.model.LinkUpdate;
+import java.time.Duration;
+import java.util.Collections;
+import java.util.List;
+import java.util.Properties;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
@@ -17,13 +23,6 @@ import org.testcontainers.containers.KafkaContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
-
-import java.time.Duration;
-import java.util.Collections;
-import java.util.List;
-import java.util.Properties;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 @Testcontainers
@@ -49,7 +48,9 @@ class KafkaProducerTest {
         props.put(ConsumerConfig.GROUP_ID_CONFIG, "test-consumer-group");
         props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, org.springframework.kafka.support.serializer.JsonDeserializer.class);
+        props.put(
+                ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
+                org.springframework.kafka.support.serializer.JsonDeserializer.class);
         props.put("spring.json.value.default.type", LinkUpdate.class);
         props.put("spring.json.trusted.packages", "*");
         props.put("lombok.accessors.fluent", "true");
@@ -66,16 +67,16 @@ class KafkaProducerTest {
     @Test
     void whenSendLinkUpdate_thenMessageReceived() {
         LinkUpdate update = new LinkUpdate()
-            .id(42L)
-            .url("https://example.com/page")
-            .description("Test description")
-            .tgChatIds(List.of(1001L, 1002L));
+                .id(42L)
+                .url("https://example.com/page")
+                .description("Test description")
+                .tgChatIds(List.of(1001L, 1002L));
 
         kafkaTemplate.send("link-updates", update.id().toString(), update);
         kafkaTemplate.flush();
 
         ConsumerRecord<String, LinkUpdate> record =
-            consumer.poll(Duration.ofSeconds(10)).iterator().next();
+                consumer.poll(Duration.ofSeconds(10)).iterator().next();
 
         assertThat(record).isNotNull();
         assertThat(record.key()).isEqualTo("42");
@@ -85,6 +86,4 @@ class KafkaProducerTest {
         assertThat(received.description()).isEqualTo("Test description");
         assertThat(received.tgChatIds()).containsExactly(1001L, 1002L);
     }
-
-
 }

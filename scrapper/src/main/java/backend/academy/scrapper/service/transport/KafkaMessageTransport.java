@@ -13,9 +13,7 @@ import org.springframework.util.DigestUtils;
 @Slf4j
 @RequiredArgsConstructor
 @ConditionalOnExpression(
-    "'${app.message-transport}'.equals('KAFKA')"
-        + " || '${app.message-transport}'.equals('HYBRID')"
-)
+        "'${app.message-transport}'.equals('KAFKA')" + " || '${app.message-transport}'.equals('HYBRID')")
 public class KafkaMessageTransport implements MessageTransport {
 
     private final KafkaTemplate<String, LinkUpdate> kafkaTemplate;

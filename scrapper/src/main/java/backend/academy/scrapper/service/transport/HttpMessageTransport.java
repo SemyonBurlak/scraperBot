@@ -9,9 +9,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 @Service
 @ConditionalOnExpression(
-    "'${app.message-transport}'.equals('HTTP')"
-        + " || '${app.message-transport}'.equals('HYBRID')"
-)
+        "'${app.message-transport}'.equals('HTTP')" + " || '${app.message-transport}'.equals('HYBRID')")
 public class HttpMessageTransport implements MessageTransport {
 
     private final BotApiClient botApiClient;

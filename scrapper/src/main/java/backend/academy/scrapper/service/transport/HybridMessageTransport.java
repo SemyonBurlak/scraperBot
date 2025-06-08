@@ -13,16 +13,14 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class HybridMessageTransport implements MessageTransport {
 
-    private final HttpMessageTransport   http;
-    private final KafkaMessageTransport  kafka;
-    private final ScrapperConfig         cfg;
+    private final HttpMessageTransport http;
+    private final KafkaMessageTransport kafka;
+    private final ScrapperConfig cfg;
 
     @Override
     public void sendLinkUpdate(LinkUpdate upd) {
-        if ("KAFKA".equals(cfg.messageTransport()))
-            tryKafkaThenHttp(upd);
-        else
-            tryHttpThenKafka(upd);
+        if ("KAFKA".equals(cfg.messageTransport())) tryKafkaThenHttp(upd);
+        else tryHttpThenKafka(upd);
     }
 
     private void tryKafkaThenHttp(LinkUpdate u) {

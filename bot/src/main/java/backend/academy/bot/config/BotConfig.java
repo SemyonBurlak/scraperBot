@@ -16,11 +16,10 @@ import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 @Validated
 @ConfigurationProperties(prefix = "app", ignoreUnknownFields = false)
 public record BotConfig(
-    @NotEmpty String messageTransport, @NotEmpty String telegramToken, @NotEmpty String scrapperUrl, Kafka kafka) {
+        @NotEmpty String messageTransport, @NotEmpty String telegramToken, @NotEmpty String scrapperUrl, Kafka kafka) {
 
     public record Kafka(Topics topics) {
-        public record Topics(@NotEmpty String linkUpdates, @NotEmpty String dlq) {
-        }
+        public record Topics(@NotEmpty String linkUpdates, @NotEmpty String dlq) {}
     }
 
     @Bean
@@ -29,15 +28,13 @@ public record BotConfig(
     }
 
     @Bean
-    public ScrapperApiClient scrapperApiClient(RestClient.Builder builder, ObjectMapper om,
-                                               BotConfig cfg) {
+    public ScrapperApiClient scrapperApiClient(RestClient.Builder builder, ObjectMapper om, BotConfig cfg) {
         // оригинальный proxy
-        ScrapperApiClient raw = HttpServiceProxyFactory
-            .builderFor(RestClientAdapter.create(builder.baseUrl(cfg.scrapperUrl()).build()))
-            .build()
-            .createClient(ScrapperApiClient.class);
+        ScrapperApiClient raw = HttpServiceProxyFactory.builderFor(RestClientAdapter.create(
+                        builder.baseUrl(cfg.scrapperUrl()).build()))
+                .build()
+                .createClient(ScrapperApiClient.class);
 
         return new CbScrapperClient(new RetryingScrapperClient(raw)); // сначала retry, затем breaker
     }
-
 }

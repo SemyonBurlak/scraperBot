@@ -28,11 +28,15 @@ services:
     image: confluentinc/cp-zookeeper:7.6.1
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
+    ports:
+      - "2181:2181"
 
   kafka:
     image: confluentinc/cp-kafka:7.6.1
-    depends_on: [ zookeeper ]
-    ports: [ "9092:9092" ]
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
     environment:
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,OUTSIDE://localhost:9092
@@ -42,7 +46,59 @@ services:
 
   redis:
     image: redis:7
-    ports: [ "6379:6379" ]
+    ports:
+      - "6379:6379"
+
+  bot:
+    build:
+      context: .
+      dockerfile: bot/Dockerfile
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    depends_on:
+      - kafka
+      - redis
+
+  scrapper:
+    build:
+      context: .
+      dockerfile: scrapper/Dockerfile
+    env_file:
+      - .env
+    ports:
+      - "8082:8081"
+      - "8083:8082"
+    depends_on:
+      - postgres
+      - kafka
+      - redis
+      - liquibase
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - bot
+      - scrapper
+
+  grafana:
+    image: grafana/grafana-oss:latest
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-storage:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
 volumes:
   postgres_data:
+    driver: local
+  grafana-storage:
     driver: local
