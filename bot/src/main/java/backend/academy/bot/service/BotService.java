@@ -8,10 +8,12 @@ import backend.academy.common.model.RemoveLinkRequest;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 
 @Service
 @Slf4j
@@ -36,6 +38,7 @@ public class BotService {
         return response.getStatusCode().value() != HttpStatus.NOT_FOUND.value();
     }
 
+    @Cacheable(cacheNames = "links", key = "#chatId")
     public ListLinksResponse getLinks(long chatId) {
         ResponseEntity<ListLinksResponse> response = scrapperApiClient.getLinks(chatId);
         if (response.getStatusCode().is2xxSuccessful() && response.hasBody()) {
@@ -47,10 +50,14 @@ public class BotService {
         }
     }
 
-    public ResponseEntity<LinkResponse> addLink(long chatId, AddLinkRequest linkRequest)
-            throws HttpClientErrorException {
+    public ResponseEntity<LinkResponse> addLink(long chatId, AddLinkRequest linkRequest) {
         log.info("Добавление ссылки {} для чата {}", chatId, linkRequest.toString());
-        return scrapperApiClient.addLink(chatId, linkRequest);
+        try {
+            return scrapperApiClient.addLink(chatId, linkRequest);
+        } catch (HttpServerErrorException | HttpClientErrorException e) {
+            log.error("Error occurred while adding link: {}", e.getResponseBodyAsString());
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
     public ResponseEntity<LinkResponse> removeLink(long chatId, RemoveLinkRequest request)

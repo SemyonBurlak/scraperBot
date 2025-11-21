@@ -1,7 +1,8 @@
 package backend.academy.scrapper.controller;
 
 import backend.academy.common.model.ApiErrorResponse;
-import backend.academy.scrapper.service.LinksService;
+import backend.academy.scrapper.service.db.ChatService;
+import backend.academy.scrapper.service.db.LinkService;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,7 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 @SuppressFBWarnings(value = "CRLF_INJECTION_LOGS", justification = "id is a Long and cannot contain CRLF characters")
 public class ChatController {
 
-    private final LinksService linksService;
+    private final LinkService linkService;
+    private final ChatService chatService;
 
     /**
      * Регистрирует чат с указанным идентификатором.
@@ -41,7 +43,7 @@ public class ChatController {
                     "ID null or lower than 0",
                     HttpStatus.BAD_REQUEST);
         }
-        linksService.registerChat(id);
+        chatService.registerChat(id);
         log.info("Чат с id {} успешно зарегистрирован", id);
         return ResponseEntity.ok("Чат зарегистрирован");
     }
@@ -65,7 +67,7 @@ public class ChatController {
                     HttpStatus.BAD_REQUEST);
         }
 
-        if (linksService.getLinks(id) == null) {
+        if (linkService.getLinks(id) == null) {
             log.warn("Чат с id {} не найден", id);
             return buildErrorResponse(
                     "Ссылка не найдена",
@@ -74,7 +76,7 @@ public class ChatController {
                     "Chat with that id " + id + " not found",
                     HttpStatus.NOT_FOUND);
         }
-        linksService.deleteChat(id);
+        chatService.unregisterChat(id);
         log.info("Чат с id {} успешно удалён", id);
         return ResponseEntity.ok("Чат успешно удалён");
     }

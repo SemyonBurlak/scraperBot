@@ -2,11 +2,10 @@ package backend.academy.bot.component.command;
 
 import backend.academy.bot.service.BotService;
 import backend.academy.bot.util.BotUtils;
-import backend.academy.bot.util.UriParser;
 import backend.academy.common.model.RemoveLinkRequest;
+import backend.academy.common.util.UriParser;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
-import java.net.URISyntaxException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,12 +37,12 @@ public class UntrackCommand implements Command {
             return new SendMessage(chatId, "Wrong format. Use /untrack <URL> ");
         }
         String url = arguments.getFirst();
-        try {
-            UriParser.parseUri(url);
-        } catch (URISyntaxException e) {
-            log.warn("URISyntaxException для чата {}: {}", chatId, url);
+
+        if (UriParser.determineSupportedResource(url) == null) {
+            log.warn("Не удалось определить ресурс: {}", url);
             return new SendMessage(chatId, "Неверный формат URL");
         }
+
         try {
             botService.removeLink(chatId, new RemoveLinkRequest(url));
         } catch (HttpClientErrorException e) {

@@ -12,6 +12,8 @@ import com.pengrad.telegrambot.request.SendMessage;
 import com.pengrad.telegrambot.request.SetMyCommands;
 import com.pengrad.telegrambot.response.BaseResponse;
 import com.pengrad.telegrambot.response.SendResponse;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -24,10 +26,16 @@ public class Bot implements UpdatesListener, ExceptionHandler {
 
     private final TelegramBot bot;
     private final UpdatesHandler updatesHandler;
+    private final Counter userMessagesCounter;
 
-    public Bot(@Autowired TelegramBot bot, @Autowired UpdatesHandler updatesHandler) {
+    public Bot(@Autowired TelegramBot bot, @Autowired UpdatesHandler updatesHandler, MeterRegistry meterRegistry) {
         this.bot = bot;
         this.updatesHandler = updatesHandler;
+
+        this.userMessagesCounter = Counter.builder("user_messages_total")
+                .description("Количество сообщений, полученных ботом")
+                .register(meterRegistry);
+
         bot.setUpdatesListener(this, this);
 
         List<BotCommand> commands = new ArrayList<>();
@@ -49,6 +57,9 @@ public class Bot implements UpdatesListener, ExceptionHandler {
     @Override
     public int process(List<Update> updates) {
         for (Update update : updates) {
+
+            userMessagesCounter.increment();
+
             long chatId = BotUtils.getChatId(update);
             String messageText = BotUtils.getMessage(update);
             log.info("Received message (chat id: {}): {}", chatId, messageText);

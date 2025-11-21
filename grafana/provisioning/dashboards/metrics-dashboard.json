@@ -1,0 +1,78 @@
+{
+    "id": null,
+    "title": "Business & RED Metrics",
+    "uid": "business-red-metrics",
+    "timezone": "browser",
+    "schemaVersion": 30,
+    "version": 1,
+    "templating": {
+        "list": [
+            {
+                "name": "app",
+                "type": "query",
+                "label": "Application",
+                "datasource": "-- Mixed --",
+                "query": "label_values(process_uptime_seconds, instance)",
+                "multi": false,
+                "includeAll": false,
+                "refresh": 1
+            }
+        ]
+    },
+    "panels": [
+        {
+            "type": "graph",
+            "title": "RED: Memory Usage by Type",
+            "targets": [
+                {
+                    "expr": "rate(jvm_memory_used_bytes{application=~\"$app\"}[1m])",
+                    "legendFormat": "{{ area }}",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "type": "graph",
+            "title": "User Messages per Second",
+            "targets": [
+                {
+                    "expr": "rate(user_messages_total{application=~\"$app\"}[1m])",
+                    "legendFormat": "msg/sec",
+                    "refId": "B"
+                }
+            ]
+        },
+        {
+            "type": "graph",
+            "title": "Active Links by Type",
+            "targets": [
+                {
+                    "expr": "active_links{application=~\"$app\"}",
+                    "legendFormat": "{{ type }}",
+                    "refId": "C"
+                }
+            ]
+        },
+        {
+            "type": "graph",
+            "title": "Scrape Duration Percentiles",
+            "targets": [
+                {
+                    "expr": "histogram_quantile(0.5, sum(rate(scrape_duration_seconds_bucket{application=~\"$app\"}[5m])) by (le, type))",
+                    "legendFormat": "p50 {{ type }}",
+                    "refId": "D"
+                },
+                {
+                    "expr": "histogram_quantile(0.95, sum(rate(scrape_duration_seconds_bucket{application=~\"$app\"}[5m])) by (le, type))",
+                    "legendFormat": "p95 {{ type }}",
+                    "refId": "E"
+                },
+                {
+                    "expr": "histogram_quantile(0.99, sum(rate(scrape_duration_seconds_bucket{application=~\"$app\"}[5m])) by (le, type))",
+                    "legendFormat": "p99 {{ type }}",
+                    "refId": "F"
+                }
+            ]
+        }
+    ]
+}

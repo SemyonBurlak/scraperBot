@@ -20,33 +20,10 @@
 Для дополнительной справки: [HELP.md](./HELP.md)
 
 Для запуска проекта:
-1. Скомпилировать проект
+1.  В файле .env прописать переменные среды
+2. Запустить докер образ
 
-Windows:
-
-```
-.\mvnw.cmd clean install -DskipTests
-```
-
-Unix:
-
-```
-mvnw clean install -DskipTests
-```
-
-2. Запустить проект (выполнить команды)
-
-Windows:
-
-```
-java -jar .\bot\target\bot-1.0.jar
-java -jar .\scrapper\target\scrapper-1.0.jar
-```
-
-Unix:
-
-```
-java -jar bot/target/bot-1.0.jar
-java -jar scrapper/target/scrapper-1.0.jar
+```shell
+docker-compose up --build
 ```
 

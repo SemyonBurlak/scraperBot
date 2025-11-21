@@ -5,8 +5,20 @@ import backend.academy.common.model.ApiErrorResponse;
 import backend.academy.common.model.LinkResponse;
 import backend.academy.common.model.ListLinksResponse;
 import backend.academy.common.model.RemoveLinkRequest;
-import backend.academy.scrapper.service.LinksService;
+import backend.academy.common.model.Resource;
+import backend.academy.common.util.UriParser;
+import backend.academy.scrapper.exception.InvalidParameterException;
+import backend.academy.scrapper.exception.ResourceNotFoundException;
+import backend.academy.scrapper.model.Link;
+import backend.academy.scrapper.service.db.LinkService;
+import backend.academy.scrapper.service.github.GitHubApiService;
+import backend.academy.scrapper.service.stackoverflow.StackOverflowApiService;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import jakarta.validation.Valid;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -20,6 +32,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 /** Контроллер для управления ссылками, связанными с чатами. */
 @Slf4j
@@ -29,124 +42,147 @@ import org.springframework.web.bind.annotation.RestController;
 @SuppressFBWarnings(value = "CRLF_INJECTION_LOGS", justification = "id is a Long and cannot contain CRLF characters")
 public class LinkController {
 
-    private final LinksService linksService;
+    private final LinkService linkService;
 
-    /**
-     * Возвращает список ссылок для указанного чата.
-     *
-     * @param tgChatId идентификатор чата, передаваемый в заголовке "Tg-Chat-Id"
-     * @return список ссылок в формате JSON или сообщение об ошибке при некорректном запросе
-     */
+    private final GitHubApiService gitHubApiService;
+    private final StackOverflowApiService stackOverflowApiService;
+
     @GetMapping
     @ResponseBody
     public ResponseEntity<?> getLinks(@RequestHeader("Tg-Chat-Id") Long tgChatId) {
-        log.info("Получение ссылок для чата с id: {}", tgChatId);
-        if (tgChatId < 0) {
-            log.error("Некорректный Tg-Chat-Id: {}", tgChatId);
+        log.info("Получение списка ссылок для чата с id: {}", tgChatId);
+        try {
+            List<Link> links = linkService.getLinks(tgChatId);
+            List<LinkResponse> linkResponses = links.stream()
+                    .map(link -> new LinkResponse(tgChatId, link.url(), link.tags(), link.filters()))
+                    .collect(Collectors.toList());
+            ListLinksResponse response = new ListLinksResponse(linkResponses, linkResponses.size());
+            log.info("Найдено {} ссылок для чата {}", linkResponses.size(), tgChatId);
+            return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(response);
+        } catch (InvalidParameterException e) {
+            log.error("Неверные параметры запроса при получении ссылок для чата {}: {}", tgChatId, e.getMessage());
             return buildErrorResponse(
                     "Некорректные параметры запроса",
                     "400",
-                    "Bad request",
-                    "ID null or lower than 0",
-                    HttpStatus.BAD_REQUEST);
+                    "InvalidParameterException",
+                    e.getMessage(),
+                    HttpStatus.BAD_REQUEST,
+                    e);
         }
-        ListLinksResponse response = linksService.getLinks(tgChatId);
-        log.info(
-                "Найдено ссылок: {} для чата с id: {}",
-                response != null ? response.links().size() : 0,
-                tgChatId);
-        return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(response);
     }
 
-    /**
-     * Добавляет новую ссылку для указанного чата.
-     *
-     * @param tgChatId идентификатор чата, передаваемый в заголовке "Tg-Chat-Id"
-     * @param request объект запроса, содержащий данные ссылки
-     * @return объект добавленной ссылки или сообщение об ошибке при некорректном запросе
-     */
     @PostMapping
     @ResponseBody
-    public ResponseEntity<?> addLink(@RequestHeader("Tg-Chat-Id") Long tgChatId, @RequestBody AddLinkRequest request) {
-        log.info("Добавление ссылки для чата с id: {}. Запрос: {}", tgChatId, request);
-        if (tgChatId < 0) {
-            log.error("Некорректный Tg-Chat-Id: {}", tgChatId);
+    public ResponseEntity<?> addLink(
+            @RequestHeader("Tg-Chat-Id") Long tgChatId, @Valid @RequestBody AddLinkRequest request) {
+        log.info("Добавление ссылки '{}' для чата {}", request.link(), tgChatId);
+        try {
+            String url = request.link();
+            Resource resource = UriParser.determineSupportedResource(url);
+            if (resource == null) {
+                throw new ResourceNotFoundException("Не удалось спарсить ссылку: " + url);
+            }
+            Instant lastCreationInstant = fetchLastCreationInstant(url, resource);
+            boolean addedCount = linkService.addLink(
+                    tgChatId, new Link(url, request.tags(), request.filters(), lastCreationInstant));
+            if (!addedCount) {
+                log.info("Ссылка '{}' уже существует для чата {}", url, tgChatId);
+            }
+            LinkResponse response = new LinkResponse(tgChatId, url, request.tags(), request.filters());
+            log.info("Ссылка '{}' успешно добавлена для чата {}", url, tgChatId);
+            return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(response);
+        } catch (ResourceNotFoundException e) {
+            log.warn("Ресурс не найден для ссылки {}", request.link(), e);
+            return buildErrorResponse("Ресурс не найден", "404", "Not found", e.getMessage(), HttpStatus.NOT_FOUND, e);
+        } catch (InvalidParameterException e) {
+            log.error("Неверные параметры запроса при добавлении ссылки для чата {}: {}", tgChatId, e.getMessage());
             return buildErrorResponse(
                     "Некорректные параметры запроса",
                     "400",
-                    "Bad request",
-                    "ID null or lower than 0",
-                    HttpStatus.BAD_REQUEST);
+                    "InvalidParameterException",
+                    e.getMessage(),
+                    HttpStatus.BAD_REQUEST,
+                    e);
+        } catch (Exception e) { // На случай непредвиденной ошибки
+            log.error("Ошибка при добавлении ссылки для чата {}: {}", tgChatId, e.getMessage());
+            return buildErrorResponse(
+                    "Ошибка при добавлении ссылки",
+                    "500",
+                    "InternalServerError",
+                    e.getMessage(),
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    e);
         }
-        LinkResponse response = linksService.addLink(tgChatId, request);
-        log.info("Ссылка {} успешно добавлена для чата с id: {}", request.link(), tgChatId);
-        return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(response);
     }
 
-    /**
-     * Удаляет ссылку для указанного чата.
-     *
-     * @param tgChatId идентификатор чата, передаваемый в заголовке "Tg-Chat-Id"
-     * @param request объект запроса, содержащий данные ссылки для удаления
-     * @return объект удалённой ссылки или сообщение об ошибке, если ссылка или чат не найдены
-     */
     @DeleteMapping
     @ResponseBody
     public ResponseEntity<?> removeLink(
-            @RequestHeader("Tg-Chat-Id") Long tgChatId, @RequestBody RemoveLinkRequest request) {
-        log.info("Удаление ссылки для чата с id: {}. Запрос: {}", tgChatId, request);
-        if (tgChatId == null || tgChatId < 0) {
-            log.error("Некорректный Tg-Chat-Id: {}", tgChatId);
+            @RequestHeader("Tg-Chat-Id") Long tgChatId, @Valid @RequestBody RemoveLinkRequest request) {
+        log.info("Удаление ссылки '{}' для чата {}", request.link(), tgChatId);
+        try {
+            boolean isRemoved = linkService.removeLink(tgChatId, request.link());
+            if (!isRemoved) {
+                throw new ResourceNotFoundException("Ссылка '" + request.link() + "' не найдена для чата " + tgChatId);
+            }
+            LinkResponse response = new LinkResponse(tgChatId, request.link(), List.of(), List.of());
+            log.info("Ссылка '{}' успешно удалена для чата {}", request.link(), tgChatId);
+            return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(response);
+        } catch (ResourceNotFoundException e) {
+            log.error("Не найдена ссылка для удаления в чате {}: {}", tgChatId, e.getMessage());
+            return buildErrorResponse(
+                    "Ссылка не найдена", "404", "ResourceNotFoundException", e.getMessage(), HttpStatus.NOT_FOUND, e);
+        } catch (InvalidParameterException e) {
+            log.error("Неверные параметры запроса при удалении ссылки для чата {}: {}", tgChatId, e.getMessage());
             return buildErrorResponse(
                     "Некорректные параметры запроса",
                     "400",
-                    "Bad request",
-                    "ID null or lower than 0",
-                    HttpStatus.BAD_REQUEST);
-        }
-
-        if (request == null || request.link() == null) {
-            log.error("Некорректный запрос на удаление ссылки: {}", request);
+                    "InvalidParameterException",
+                    e.getMessage(),
+                    HttpStatus.BAD_REQUEST,
+                    e);
+        } catch (Exception e) {
+            log.error("Ошибка при удалении ссылки для чата {}: {}", tgChatId, e.getMessage());
             return buildErrorResponse(
-                    "Некорректные параметры запроса", "400", "Bad request", "Request is null", HttpStatus.BAD_REQUEST);
+                    "Ошибка при удалении ссылки",
+                    "500",
+                    "InternalServerError",
+                    e.getMessage(),
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    e);
         }
-
-        if (linksService.getLinks(tgChatId) == null) {
-            log.warn("Чат с id {} не найден", tgChatId);
-            return buildErrorResponse(
-                    "Ссылка не найдена",
-                    "404",
-                    "Not found",
-                    "Chat with that id " + tgChatId + " not found",
-                    HttpStatus.NOT_FOUND);
-        }
-        LinkResponse linkResponse = linksService.removeLink(tgChatId, request.link());
-        if (linkResponse == null) {
-            log.warn("Ссылка {} не найдена для чата с id: {}", request.link(), tgChatId);
-            return buildErrorResponse(
-                    "Ссылка не найдена",
-                    "404",
-                    "Not found",
-                    "Link not found for chat id " + tgChatId,
-                    HttpStatus.NOT_FOUND);
-        }
-        log.info("Ссылка {} успешно удалена для чата с id: {}", request.link(), tgChatId);
-        return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(linkResponse);
     }
 
-    /**
-     * Создаёт и возвращает ResponseEntity с объектом ApiErrorResponse.
-     *
-     * @param message описание ошибки
-     * @param code код ошибки
-     * @param title заголовок ошибки
-     * @param detail подробности ошибки
-     * @param status HTTP-статус
-     * @return ResponseEntity с объектом ApiErrorResponse
-     */
+    private Instant fetchLastCreationInstant(String url, Resource resource) {
+        switch (resource) {
+            case GITHUB:
+                try {
+                    Instant lastUpdate = gitHubApiService.getLastUpdateInstant(url);
+                    log.info("GitHub ресурс {} обновлён в {}", url, lastUpdate);
+                    return lastUpdate;
+                } catch (WebClientResponseException.NotFound e) {
+                    throw new ResourceNotFoundException("GitHub ресурс не найден для url: " + url);
+                }
+            case STACK_OVERFLOW:
+                try {
+                    Instant lastCreation = stackOverflowApiService.getLastCreationInstant(url);
+                    log.info("Stack Overflow ресурс {} создан в {}", url, lastCreation);
+                    return lastCreation;
+                } catch (Exception e) {
+                    throw new ResourceNotFoundException("Stack Overflow ресурс не найден для url: " + url);
+                }
+            default:
+                throw new InvalidParameterException("Неподдерживаемый тип ресурса для url: " + url);
+        }
+    }
+
     private ResponseEntity<ApiErrorResponse> buildErrorResponse(
-            String message, String code, String title, String detail, HttpStatus status) {
-        ApiErrorResponse response = new ApiErrorResponse(message, code, title, detail, new String[] {});
+            String message, String code, String title, String detail, HttpStatus status, Exception e) {
+        ApiErrorResponse response = new ApiErrorResponse(message, code, title, detail, getStackTrace(e));
         return new ResponseEntity<>(response, status);
+    }
+
+    private String[] getStackTrace(Throwable e) {
+        return Arrays.stream(e.getStackTrace()).map(StackTraceElement::toString).toArray(String[]::new);
     }
 }

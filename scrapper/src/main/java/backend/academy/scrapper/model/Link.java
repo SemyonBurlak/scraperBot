@@ -1,5 +1,6 @@
 package backend.academy.scrapper.model;
 
+import java.time.Instant;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -9,8 +10,8 @@ import lombok.Setter;
 @Getter
 @AllArgsConstructor
 public final class Link {
-    private String link;
+    private String url;
     private List<String> tags;
     private List<String> filters;
-    private long lastUpdateTimestamp;
+    private Instant updatedAt;
 }

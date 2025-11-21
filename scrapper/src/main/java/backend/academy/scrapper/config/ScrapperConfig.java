@@ -18,51 +18,54 @@ import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 @ConfigurationProperties(prefix = "app", ignoreUnknownFields = false)
 @EnableScheduling
 public record ScrapperConfig(
-        @NotEmpty String githubToken,
-        @NotEmpty String githubUrl,
+        @NotEmpty String accessType,
+        @NotEmpty String messageTransport,
+        Kafka kafka,
+        Scheduler scheduler,
+        GitHubCredentials gitHub,
         StackOverflowCredentials stackOverflow,
         BotCredentials bot) {
-    public record StackOverflowCredentials(@NotEmpty String key, @NotEmpty String accessToken, @NotEmpty String url) {}
+
+    public record Kafka(@NotEmpty Topics topics) {
+        public record Topics(@NotEmpty String linkUpdates, @NotEmpty String dlq) {}
+    }
+
+    public record Scheduler(@NotEmpty String delay, @NotEmpty String pageSize) {}
+
+    public record GitHubCredentials(@NotEmpty String url, @NotEmpty String token) {}
+
+    public record StackOverflowCredentials(
+            @NotEmpty String key, @NotEmpty String accessToken, @NotEmpty String url, @NotEmpty String apiVersion) {}
 
     public record BotCredentials(@NotEmpty String url) {}
 
     @Bean
     public GitHubApiClient gitHubClient(RestClient.Builder restClientBuilder, ObjectMapper objectMapper) {
-        RestClient restClient = restClientBuilder
-                .baseUrl(githubUrl)
-                .messageConverters(converters -> {
-                    converters.add(new MappingJackson2HttpMessageConverter(objectMapper));
-                })
-                .build();
-        HttpServiceProxyFactory factory = HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient))
-                .build();
-        return factory.createClient(GitHubApiClient.class);
+        return createClient(restClientBuilder, objectMapper, gitHub.url, GitHubApiClient.class);
     }
 
     @Bean
     public StackOverflowApiClient stackOverflowApiClient(
             RestClient.Builder restClientBuilder, ObjectMapper objectMapper) {
-        RestClient restClient = restClientBuilder
-                .baseUrl(stackOverflow.url())
-                .messageConverters(converters -> {
-                    converters.add(new MappingJackson2HttpMessageConverter(objectMapper));
-                })
-                .build();
-        HttpServiceProxyFactory factory = HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient))
-                .build();
-        return factory.createClient(StackOverflowApiClient.class);
+        return createClient(
+                restClientBuilder,
+                objectMapper,
+                stackOverflow.url + "/" + stackOverflow.apiVersion,
+                StackOverflowApiClient.class);
     }
 
     @Bean
     public BotApiClient botApiClient(RestClient.Builder restClientBuilder, ObjectMapper objectMapper) {
-        RestClient restClient = restClientBuilder
-                .baseUrl(bot.url())
-                .messageConverters(converters -> {
-                    converters.add(new MappingJackson2HttpMessageConverter(objectMapper));
-                })
+        return createClient(restClientBuilder, objectMapper, bot.url, BotApiClient.class);
+    }
+
+    private <T> T createClient(
+            RestClient.Builder builder, ObjectMapper objectMapper, String baseUrl, Class<T> clientClass) {
+        RestClient restClient = builder.baseUrl(baseUrl)
+                .messageConverters(converters -> converters.add(new MappingJackson2HttpMessageConverter(objectMapper)))
                 .build();
-        HttpServiceProxyFactory factory = HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient))
-                .build();
-        return factory.createClient(BotApiClient.class);
+        return HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient))
+                .build()
+                .createClient(clientClass);
     }
 }

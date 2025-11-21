@@ -1,6 +1,18 @@
 app:
+  message-transport: HTTP
+  kafka:
+    topics:
+      link-updates: link-updates
+      dlq: link-updates-dlq
   telegram-token: ${TELEGRAM_TOKEN}  # переменная окружения
-  scrapper-url: ${SCRAPPER_URL:http://localhost:8081}  # URL для Scrapper API, можно задать значение по умолчанию
+  scrapper-url: ${SCRAPPER_URL:http://localhost:8081}
+
+http:
+  connect-timeout: "PT2S"
+  read-timeout: "PT5S"
+
+bucket4j:
+  enabled: true
 
 spring:
   application:
@@ -11,9 +23,28 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: bot-link-updates
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+    properties:
+      spring.json.trusted.packages: "backend.academy.common.model"
 
 server:
   port: 8080
+
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: prometheus
+      path-mapping:
+        prometheus: metrics
 
 springdoc:
   swagger-ui:

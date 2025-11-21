@@ -1,27 +1,64 @@
 app:
-  github-token: ${GITHUB_TOKEN} # переменная окружения
-  github-url: ${GITHUB_URL:https://api.github.com}  # URL GitHub API, можно задать дефолтное значение
+  access-type: ORM
+  message-transport: HYBRID
+  kafka:
+    topics:
+      link-updates: link-updates
+      dlq: link-updates-dlq
+  scheduler:
+    delay: 300_000 # 5 минут
+    page-size: 10
+  github:
+    token: ${GITHUB_TOKEN}
+    url: ${GITHUB_URL:https://api.github.com}
   stackoverflow:
     key: ${SO_TOKEN_KEY}
     access-token: ${SO_ACCESS_TOKEN}
-    url: ${STACKOVERFLOW_URL:https://api.stackexchange.com}  # URL StackExchange API
+    url: ${STACKOVERFLOW_URL:https://api.stackexchange.com}
+    api-version: 2.3
   bot:
-    url: ${BOT_URL:http://localhost:8080}  # URL Bot API
+    url: ${BOT_URL:http://localhost:8080}
 
 spring:
   application:
     name: Scrapper
+  datasource:
+    username: postgres
+    password: postgres
+    url: "jdbc:postgresql://localhost:5432/scrapper_db"
   liquibase:
     enabled: false
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+    properties:
+      spring.json.trusted.packages: "backend.academy.common.model"
 
 server:
   port: 8081
+
+management:
+  server:
+    port: 8082
+  endpoints:
+    web:
+      exposure:
+        include: prometheus
+      path-mapping:
+        prometheus: metrics
 
 springdoc:
   swagger-ui:
     enabled: true
     path: /swagger-ui
+
+bucket4j:
+  enabled: false
